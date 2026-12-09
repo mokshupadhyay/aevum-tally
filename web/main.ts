@@ -114,6 +114,7 @@ async function onVerify() {
       const a = await findAnchor(makeClient(), contract, exp);
       if (!a) { out.append(h("div", { class: "flag high" }, h("b", {}, "NOT ANCHORED"), " This wallet and root are not recorded on that contract.")); return; }
       out.append(h("p", {}, `Anchored by ${short(a.anchorer)} on ${new Date(a.anchoredAt * 1000).toUTCString()}, blocks ${a.fromBlock}–${a.toBlock}, ${a.lineCount} lines.`));
+      if (a.retractedAt) { out.append(h("div", { class: "flag high" }, h("b", {}, "RETRACTED"), ` The anchorer withdrew this statement on ${new Date(a.retractedAt * 1000).toUTCString()}. Do not rely on it. The reason is in the contract's StatementRetracted event on the explorer.`)); return; }
       anchoredRoot = exp.root;
     } catch (e) { out.append(h("p", { class: "err" }, `Could not read the contract: ${(e as Error).message}`)); return; }
   }

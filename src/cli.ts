@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { findAnchor, sendAnchor } from "./anchor.js";
+import { findAnchor, sendAnchor, sendRetract } from "./anchor.js";
 import { balanceAt, headBlock, makeClient, scanTransfers } from "./chain.js";
 import { parseInvoicesCsv, parseTusd8 } from "./invoices.js";
 import { fmt } from "./ledger.js";
@@ -21,6 +21,8 @@ const HELP = `tally: the books for Aevum (tUSD8)
       An auditor-readable report (summary, flags, ledger, fingerprint). Warns if the statement does not verify.
   tally anchor <statement.json> --contract <0x..>
       Write the root on chain. Needs TALLY_PRIVATE_KEY in the environment (a TEST key only).
+  tally retract <statement.json> --contract <0x..> --reason "why"
+      Withdraw a statement you anchored and now think is wrong. Only the original anchorer can. The record stays, marked retracted.
 `;
 
 function flags(args: string[]) {
@@ -78,6 +80,7 @@ async function verify(pos: string[], f: Record<string, string>) {
     const a = await findAnchor(makeClient(RPC), f.contract, exp);
     if (!a) { console.log("NOT ANCHORED: this wallet and root are not on that contract."); process.exitCode = 1; return; }
     console.log(`Anchored by ${a.anchorer} at ${new Date(a.anchoredAt * 1000).toISOString()} (blocks ${a.fromBlock}-${a.toBlock}, ${a.lineCount} lines)`);
+    if (a.retractedAt) { console.log(`RETRACTED: the anchorer withdrew this statement on ${new Date(a.retractedAt * 1000).toISOString()}. Do not rely on it. The reason is in the contract's StatementRetracted event on the explorer.`); process.exitCode = 1; return; }
     root = exp.root; // the contract answered for exactly this root
   }
   const r = verifyStatement(exp, root);
@@ -113,8 +116,28 @@ async function anchor(pos: string[], f: Record<string, string>) {
   console.log(`Anchored root ${exp.root}\n  tx ${r.hash}\n  ${r.url}`);
 }
 
+async function retract(pos: string[], f: Record<string, string>) {
+  const key = process.env.TALLY_PRIVATE_KEY as Hex | undefined;
+  if (!key || !/^0x[0-9a-fA-F]{64}$/.test(key)) throw new Error("Set TALLY_PRIVATE_KEY (a TEST wallet key) in the environment.");
+  if (!isAddr(f.contract)) throw new Error("--contract <address> is required");
+  if (!f.reason?.trim()) throw new Error('--reason "why" is required: the reason is written to the chain for auditors.');
+  const chainId = await makeClient(RPC).getChainId();
+  if (chainId !== AEVUM_CHAIN_ID) throw new Error(`Wrong chain: expected ${AEVUM_CHAIN_ID} (Aevum Testnet), the node says ${chainId}. Nothing signed.`);
+  try {
+    const r = await sendRetract(makeClient(RPC), f.contract, key, load(pos[0] ?? ""), f.reason.trim(), RPC);
+    console.log(`Retracted. The anchor stays on record, marked retracted.\n  tx ${r.hash}\n  ${r.url}`);
+  } catch (e) {
+    const m = (e as Error).message;
+    if (/NotAnchorer/.test(m)) throw new Error("Only the wallet that anchored this statement can retract it.");
+    if (/NotAnchored/.test(m)) throw new Error("This statement is not anchored on that contract, so there is nothing to retract.");
+    if (/AlreadyRetracted/.test(m)) throw new Error("This statement was already retracted.");
+    if (/ReasonTooLong/.test(m)) throw new Error("The reason is too long (280 bytes at most).");
+    throw e;
+  }
+}
+
 const [cmd, ...rest] = process.argv.slice(2);
 const { pos, f } = flags(rest);
-const run = cmd === "report" ? report : cmd === "verify" ? verify : cmd === "anchor" ? anchor : cmd === "markdown" ? markdown : undefined;
+const run = cmd === "report" ? report : cmd === "verify" ? verify : cmd === "anchor" ? anchor : cmd === "markdown" ? markdown : cmd === "retract" ? retract : undefined;
 if (!run) { console.log(HELP); process.exit(cmd ? 1 : 0); }
 run(pos, f).catch((e: Error) => { console.error(`Error: ${e.message}`); process.exit(1); });

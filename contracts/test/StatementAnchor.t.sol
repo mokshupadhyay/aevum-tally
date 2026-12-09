@@ -62,4 +62,55 @@ contract StatementAnchorTest is Test {
         vm.expectRevert(StatementAnchor.BadRange.selector);
         c.anchor(wallet, root, 5, 4, 3);
     }
+
+    event StatementRetracted(address indexed wallet, bytes32 indexed root, address indexed anchorer, string reason);
+
+    function test_anchorerCanRetractAndTheRecordStays() public {
+        vm.prank(accountant);
+        c.anchor(wallet, root, 1, 2, 3);
+        vm.warp(1_800_000_500);
+        vm.prank(accountant);
+        vm.expectEmit(true, true, true, true);
+        emit StatementRetracted(wallet, root, accountant, "wrong invoice file");
+        c.retract(wallet, root, "wrong invoice file");
+
+        (bool found, StatementAnchor.Anchor memory a) = c.find(wallet, root);
+        assertTrue(found);
+        assertEq(a.anchoredAt, 1_800_000_000); // the original record is not erased
+        assertEq(a.retractedAt, 1_800_000_500);
+    }
+
+    function test_onlyTheAnchorerCanRetract() public {
+        vm.prank(accountant);
+        c.anchor(wallet, root, 1, 2, 3);
+        vm.prank(address(0xBAD));
+        vm.expectRevert(StatementAnchor.NotAnchorer.selector);
+        c.retract(wallet, root, "hijack");
+        (, StatementAnchor.Anchor memory a) = c.find(wallet, root);
+        assertEq(a.retractedAt, 0);
+    }
+
+    function test_cannotRetractWhatWasNeverAnchoredOrRetractTwice() public {
+        vm.expectRevert(StatementAnchor.NotAnchored.selector);
+        c.retract(wallet, root, "x");
+        c.anchor(wallet, root, 1, 2, 3);
+        c.retract(wallet, root, "first");
+        vm.expectRevert(StatementAnchor.AlreadyRetracted.selector);
+        c.retract(wallet, root, "second");
+    }
+
+    function test_retractedStatementCannotBeAnchoredAgain() public {
+        c.anchor(wallet, root, 1, 2, 3);
+        c.retract(wallet, root, "oops");
+        vm.expectRevert(StatementAnchor.AlreadyAnchored.selector);
+        c.anchor(wallet, root, 1, 2, 3);
+    }
+
+    function test_reasonIsCappedSoGasStaysBounded() public {
+        c.anchor(wallet, root, 1, 2, 3);
+        bytes memory long = new bytes(281);
+        vm.expectRevert(StatementAnchor.ReasonTooLong.selector);
+        c.retract(wallet, root, string(long));
+        c.retract(wallet, root, string(new bytes(280))); // exactly at the cap is fine
+    }
 }
