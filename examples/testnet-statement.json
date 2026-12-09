@@ -1,0 +1,245 @@
+{
+  "version": 1,
+  "wallet": "0x16E6f67157EAe5831619F551CAac5ccdC1348E0D",
+  "fromBlock": 5300174,
+  "toBlock": 5300963,
+  "generatedAt": 1796839138,
+  "openingBalance": "5000000",
+  "closingBalance": "4190000",
+  "lines": [
+    {
+      "id": "0xbbfabbb58dbac7a4f496fd409700536bd8a3358654284471fbfd6121eae0c0b4:0",
+      "blockNumber": 5300191,
+      "timestamp": 1796838282,
+      "txHash": "0xbbfabbb58dbac7a4f496fd409700536bd8a3358654284471fbfd6121eae0c0b4",
+      "logIndex": 0,
+      "direction": "out",
+      "counterparty": "0x3B0B85E40078a05032F7DF7B92a3dD9CDeea6079",
+      "amount": "50000",
+      "balanceAfter": "4950000",
+      "via": "direct",
+      "invoiceId": "INV-1"
+    },
+    {
+      "id": "0x66f4aa6fa7fb3ceb93e19ea7b226a0c3f6fb1a2e2e8ec7ca46d76fc597c45bb2:0",
+      "blockNumber": 5300204,
+      "timestamp": 1796838295,
+      "txHash": "0x66f4aa6fa7fb3ceb93e19ea7b226a0c3f6fb1a2e2e8ec7ca46d76fc597c45bb2",
+      "logIndex": 0,
+      "direction": "out",
+      "counterparty": "0x3B0B85E40078a05032F7DF7B92a3dD9CDeea6079",
+      "amount": "50000",
+      "balanceAfter": "4900000",
+      "via": "direct"
+    },
+    {
+      "id": "0xceabd8b5cc016ed65f79a8e4dc36fd97beea7fc0441781019c4111910f0df20d:0",
+      "blockNumber": 5300222,
+      "timestamp": 1796838313,
+      "txHash": "0xceabd8b5cc016ed65f79a8e4dc36fd97beea7fc0441781019c4111910f0df20d",
+      "logIndex": 0,
+      "direction": "out",
+      "counterparty": "0xfCB93028CC9266308f0Ec90d2852532C5481B968",
+      "amount": "125000",
+      "balanceAfter": "4775000",
+      "via": "direct",
+      "invoiceId": "INV-2"
+    },
+    {
+      "id": "0xc16e1eb624017cf312b44240ea19669d4c5efa59b727281df051d9131eaddeaa:0",
+      "blockNumber": 5300229,
+      "timestamp": 1796838321,
+      "txHash": "0xc16e1eb624017cf312b44240ea19669d4c5efa59b727281df051d9131eaddeaa",
+      "logIndex": 0,
+      "direction": "out",
+      "counterparty": "0xB3d8999F490f86f22532429f319F9a71B290dDd6",
+      "amount": "85000",
+      "balanceAfter": "4690000",
+      "via": "direct"
+    },
+    {
+      "id": "0xcff9f7f4b75e3531a28a5c3e11cec94f0776d5231a515775e60946c136e86c50:0",
+      "blockNumber": 5300236,
+      "timestamp": 1796838328,
+      "txHash": "0xcff9f7f4b75e3531a28a5c3e11cec94f0776d5231a515775e60946c136e86c50",
+      "logIndex": 0,
+      "direction": "out",
+      "counterparty": "0xB3d8999F490f86f22532429f319F9a71B290dDd6",
+      "amount": "85000",
+      "balanceAfter": "4605000",
+      "via": "direct"
+    },
+    {
+      "id": "0x8875acde0717ceb782faace5b19999ee657a08f16580c6c2ee8921108062d4db:0",
+      "blockNumber": 5300753,
+      "timestamp": 1796838853,
+      "txHash": "0x8875acde0717ceb782faace5b19999ee657a08f16580c6c2ee8921108062d4db",
+      "logIndex": 0,
+      "direction": "out",
+      "counterparty": "0xB3d8999F490f86f22532429f319F9a71B290dDd6",
+      "amount": "85000",
+      "balanceAfter": "4520000",
+      "via": "direct"
+    },
+    {
+      "id": "0xf5d1232e4a1ed0f7f9c61ef7957035d397450caa9030536bba06070318d2a60c:0",
+      "blockNumber": 5300845,
+      "timestamp": 1796838947,
+      "txHash": "0xf5d1232e4a1ed0f7f9c61ef7957035d397450caa9030536bba06070318d2a60c",
+      "logIndex": 0,
+      "direction": "out",
+      "counterparty": "0x3c293103e71acfF7f7247865951193F6B7b3a049",
+      "amount": "15000",
+      "balanceAfter": "4505000",
+      "via": "direct"
+    },
+    {
+      "id": "0xf3b2298b1616e01a1903e4efd4051b3da26264b2ca9fa3d16892550aa61af580:0",
+      "blockNumber": 5300875,
+      "timestamp": 1796838977,
+      "txHash": "0xf3b2298b1616e01a1903e4efd4051b3da26264b2ca9fa3d16892550aa61af580",
+      "logIndex": 0,
+      "direction": "out",
+      "counterparty": "0x3c293103e71acfF7f7247865951193F6B7b3a049",
+      "amount": "15000",
+      "balanceAfter": "4490000",
+      "via": "direct"
+    },
+    {
+      "id": "0xdf0e8ae7328ce3302cf699f6cdca672db5e0db0e24cf460067f14248f29367ba:0",
+      "blockNumber": 5300961,
+      "timestamp": 1796839064,
+      "txHash": "0xdf0e8ae7328ce3302cf699f6cdca672db5e0db0e24cf460067f14248f29367ba",
+      "logIndex": 0,
+      "direction": "out",
+      "counterparty": "0x438990C0885d763be5c41034a3E47Db4E3B04ae7",
+      "amount": "300000",
+      "balanceAfter": "4190000",
+      "via": "direct"
+    }
+  ],
+  "lineHashes": [
+    "0x8032ebfff96ccb2f91cd8768bcd6e3ecaebc6ea301d08b7c6f5c857d38dd27ee",
+    "0x3ce3e12f5714d0ce3e1363ee68b7b1bad372a57f551f58cd0886e68ccc5519b3",
+    "0xde0e449fa61b4d4df7d4a3036ea342b17f0d8c43bf62dfe5f4ee1d38c867e1aa",
+    "0xa566682912d46524484cd0c715ce3ca7735b7f970f60dc8dec25aadc65992731",
+    "0xcbe4ae9751265bfcf619eab34afbd5820ae91f66a7c5b749de3ef836be3e6ff9",
+    "0x3266d7ce030f02737a64a464eeae1ffc75122b89bccb7a06dfade6bd076cef88",
+    "0x8734ba72f37a2a4b9c0d33de479a4a5e2e3870f57dc8ad79c4544369ca856d5f",
+    "0xec0c6ef911798abace561f4875609667be8f3c9672cab73df3d1317522d49870",
+    "0x1d93c5b50ceb3b447a679140b7fa8123c37282cfbfe983f955e75125664b5cc6"
+  ],
+  "root": "0xd197463b674891e9c522ac810e7ce872bf45802fd6ecedab29eeb435401a4982",
+  "flags": [
+    {
+      "kind": "duplicate_invoice_payment",
+      "severity": "high",
+      "lineIds": [
+        "0x66f4aa6fa7fb3ceb93e19ea7b226a0c3f6fb1a2e2e8ec7ca46d76fc597c45bb2:0"
+      ],
+      "message": "Invoice INV-1 (0.05 tUSD8) was already paid, and 0.05 tUSD8 went to 0x3B0B...6079 again.",
+      "invoiceId": "INV-1"
+    },
+    {
+      "kind": "overpayment",
+      "severity": "warn",
+      "lineIds": [
+        "0xceabd8b5cc016ed65f79a8e4dc36fd97beea7fc0441781019c4111910f0df20d:0"
+      ],
+      "message": "Invoice INV-2 was overpaid by 0.025 tUSD8 (0.125 paid, 0.10 due).",
+      "invoiceId": "INV-2"
+    },
+    {
+      "kind": "unmatched_payment",
+      "severity": "info",
+      "lineIds": [
+        "0xc16e1eb624017cf312b44240ea19669d4c5efa59b727281df051d9131eaddeaa:0"
+      ],
+      "message": "0.085 tUSD8 sent to 0xB3d8...dDd6 matches no invoice."
+    },
+    {
+      "kind": "unmatched_payment",
+      "severity": "info",
+      "lineIds": [
+        "0xcff9f7f4b75e3531a28a5c3e11cec94f0776d5231a515775e60946c136e86c50:0"
+      ],
+      "message": "0.085 tUSD8 sent to 0xB3d8...dDd6 matches no invoice."
+    },
+    {
+      "kind": "unmatched_payment",
+      "severity": "info",
+      "lineIds": [
+        "0x8875acde0717ceb782faace5b19999ee657a08f16580c6c2ee8921108062d4db:0"
+      ],
+      "message": "0.085 tUSD8 sent to 0xB3d8...dDd6 matches no invoice."
+    },
+    {
+      "kind": "unmatched_payment",
+      "severity": "info",
+      "lineIds": [
+        "0xf5d1232e4a1ed0f7f9c61ef7957035d397450caa9030536bba06070318d2a60c:0"
+      ],
+      "message": "0.015 tUSD8 sent to 0x3c29...a049 matches no invoice."
+    },
+    {
+      "kind": "unmatched_payment",
+      "severity": "info",
+      "lineIds": [
+        "0xf3b2298b1616e01a1903e4efd4051b3da26264b2ca9fa3d16892550aa61af580:0"
+      ],
+      "message": "0.015 tUSD8 sent to 0x3c29...a049 matches no invoice."
+    },
+    {
+      "kind": "unmatched_payment",
+      "severity": "info",
+      "lineIds": [
+        "0xdf0e8ae7328ce3302cf699f6cdca672db5e0db0e24cf460067f14248f29367ba:0"
+      ],
+      "message": "0.30 tUSD8 sent to 0x4389...4ae7 matches no invoice."
+    },
+    {
+      "kind": "unpaid_invoice",
+      "severity": "warn",
+      "lineIds": [],
+      "message": "Invoice INV-3 (0.15 tUSD8 to 0x4451...5fdb) is 37 days overdue and unpaid.",
+      "invoiceId": "INV-3"
+    },
+    {
+      "kind": "repeat_payment",
+      "severity": "warn",
+      "lineIds": [
+        "0xc16e1eb624017cf312b44240ea19669d4c5efa59b727281df051d9131eaddeaa:0",
+        "0xcff9f7f4b75e3531a28a5c3e11cec94f0776d5231a515775e60946c136e86c50:0",
+        "0x8875acde0717ceb782faace5b19999ee657a08f16580c6c2ee8921108062d4db:0"
+      ],
+      "message": "Repeated payment of 0.085 tUSD8 sent 3 times (0.255 tUSD8 total) to 0xB3d8...dDd6."
+    },
+    {
+      "kind": "split_payment",
+      "severity": "warn",
+      "lineIds": [
+        "0xc16e1eb624017cf312b44240ea19669d4c5efa59b727281df051d9131eaddeaa:0",
+        "0xcff9f7f4b75e3531a28a5c3e11cec94f0776d5231a515775e60946c136e86c50:0",
+        "0x8875acde0717ceb782faace5b19999ee657a08f16580c6c2ee8921108062d4db:0"
+      ],
+      "message": "Split payment totaling 0.255 tUSD8 across 3 transfers (0.085 tUSD8, 0.085 tUSD8, 0.085 tUSD8) to 0xB3d8...dDd6."
+    },
+    {
+      "kind": "repeat_payment",
+      "severity": "warn",
+      "lineIds": [
+        "0xf5d1232e4a1ed0f7f9c61ef7957035d397450caa9030536bba06070318d2a60c:0",
+        "0xf3b2298b1616e01a1903e4efd4051b3da26264b2ca9fa3d16892550aa61af580:0"
+      ],
+      "message": "Repeated payment of 0.015 tUSD8 sent 2 times (0.03 tUSD8 total) to 0x3c29...a049."
+    },
+    {
+      "kind": "new_payee_large",
+      "severity": "info",
+      "lineIds": [
+        "0xdf0e8ae7328ce3302cf699f6cdca672db5e0db0e24cf460067f14248f29367ba:0"
+      ],
+      "message": "First payment to 0x4389...4ae7 is a large transfer of 0.30 tUSD8."
+    }
+  ]
+}

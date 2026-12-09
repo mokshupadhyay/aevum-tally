@@ -110,11 +110,29 @@ The same TypeScript modules run in the CLI and in the browser, so the page and t
 
 ## Testnet evidence
 
-> Filled in after deployment. Nothing below is claimed until the links exist.
+All of this ran on Aevum Testnet (chain 44005) on 2026-12-09, from a fresh test wallet that held only faucet tokens.
 
-- StatementAnchor contract: [`0x9E356298285cf1b39e89F03d4C45137ea6BAb0d9`](https://explorer-test.qday.info/address/0x9E356298285cf1b39e89F03d4C45137ea6BAb0d9) on Aevum Testnet (chain 44005), deployed in block 5299972 ([tx](https://explorer-test.qday.info/tx/0x14b2b336025b38e6fff5f8948317526b2bf3c5ff99439dfa35dfc9e1db96b5d0)). The deployed runtime code is byte-for-byte the same as `forge build` output from this repo, retract included.
-- Anchor transaction(s): *none yet*
-- Real tUSD8 transactions read by Tally: any wallet on chain 44005 works; e.g. the browser app and CLI were checked against the live RPC and agreed on the same fingerprint for the same wallet and block range.
+- StatementAnchor contract: [`0x9E356298285cf1b39e89F03d4C45137ea6BAb0d9`](https://explorer-test.qday.info/address/0x9E356298285cf1b39e89F03d4C45137ea6BAb0d9), block 5299972 ([deploy tx](https://explorer-test.qday.info/tx/0x14b2b336025b38e6fff5f8948317526b2bf3c5ff99439dfa35dfc9e1db96b5d0)). The deployed runtime code is byte-for-byte the output of `forge build` from this repo, retract included.
+- Demo wallet: [`0x16E6f67157EAe5831619F551CAac5ccdC1348E0D`](https://explorer-test.qday.info/address/0x16E6f67157EAe5831619F551CAac5ccdC1348E0D). It started with 5.00 tUSD8 and sent 0.81 tUSD8 in 9 payments, each built to trigger one kind of finding:
+
+| # | Payment | Block | Transaction |
+| --- | --- | --- | --- |
+| 1 | Pay INV-1 | 5300191 | [0xbbfabbb5…](https://explorer-test.qday.info/tx/0xbbfabbb58dbac7a4f496fd409700536bd8a3358654284471fbfd6121eae0c0b4) |
+| 2 | Pay INV-1 again (duplicate) | 5300204 | [0x66f4aa6f…](https://explorer-test.qday.info/tx/0x66f4aa6fa7fb3ceb93e19ea7b226a0c3f6fb1a2e2e8ec7ca46d76fc597c45bb2) |
+| 3 | Pay INV-2 with too much (overpayment) | 5300222 | [0xceabd8b5…](https://explorer-test.qday.info/tx/0xceabd8b5cc016ed65f79a8e4dc36fd97beea7fc0441781019c4111910f0df20d) |
+| 4 | Split 1/3 | 5300229 | [0xc16e1eb6…](https://explorer-test.qday.info/tx/0xc16e1eb624017cf312b44240ea19669d4c5efa59b727281df051d9131eaddeaa) |
+| 5 | Split 2/3 | 5300236 | [0xcff9f7f4…](https://explorer-test.qday.info/tx/0xcff9f7f4b75e3531a28a5c3e11cec94f0776d5231a515775e60946c136e86c50) |
+| 6 | Split 3/3 | 5300753 | [0x8875acde…](https://explorer-test.qday.info/tx/0x8875acde0717ceb782faace5b19999ee657a08f16580c6c2ee8921108062d4db) |
+| 7 | Coffee | 5300845 | [0xf5d1232e…](https://explorer-test.qday.info/tx/0xf5d1232e4a1ed0f7f9c61ef7957035d397450caa9030536bba06070318d2a60c) |
+| 8 | Coffee again (repeat) | 5300875 | [0xf3b2298b…](https://explorer-test.qday.info/tx/0xf3b2298b1616e01a1903e4efd4051b3da26264b2ca9fa3d16892550aa61af580) |
+| 9 | Large first payment | 5300961 | [0xdf0e8ae7…](https://explorer-test.qday.info/tx/0xdf0e8ae7328ce3302cf699f6cdca672db5e0db0e24cf460067f14248f29367ba) |
+
+- Statement built from the chain: blocks 5300174 to 5300963, 9 payments, opening 5.00, closing 4.19 tUSD8. The payment count was cross-checked against a direct `eth_getLogs` query (9 out, 0 in). Files: [`examples/testnet-statement.json`](examples/testnet-statement.json), [`examples/testnet-report.md`](examples/testnet-report.md), invoices in [`examples/demo-invoices.csv`](examples/demo-invoices.csv).
+- Tally flagged: the duplicate payment (high), the overpayment, the split payment, both repeats, the large first payment, and the unpaid overdue INV-3.
+- Anchor transaction: [`0x6224417a…`](https://explorer-test.qday.info/tx/0x6224417a32aa8ed1ad2d7f3e0e4dc444ee2c9e7401b82c21ccae6e09f49b02b0), block 5301460. Merkle root `0xd197463b674891e9c522ac810e7ce872bf45802fd6ecedab29eeb435401a4982`.
+- Verified: `npx tsx src/cli.ts verify examples/testnet-statement.json --contract 0x9E356298285cf1b39e89F03d4C45137ea6BAb0d9` prints `VERIFIED`.
+- Forgery test: one payment amount edited. Edited by hand only, it fails the local check. With every line hash and the root recomputed, it passes the local check as `CONSISTENT` (a file can agree with itself) but prints `NOT ANCHORED` against the contract. Only the original is `VERIFIED`.
+- Network note: the testnet RPC timed out several times during the run. Two sends (payment 6 and the anchor) timed out after the node had accepted them; they were confirmed by looking up the signed transaction's hash, not by sending again.
 
 ## Limits (read these)
 
