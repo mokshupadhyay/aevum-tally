@@ -3,6 +3,7 @@ import { balanceAt, headBlock, makeClient, scanTransfers } from "../src/chain.js
 import { parseInvoicesCsv, parseTusd8 } from "../src/invoices.js";
 import { fmt } from "../src/ledger.js";
 import { buildStatement } from "../src/pipeline.js";
+import { renderMarkdown } from "../src/markdown.js";
 import { exportStatement, toCsv, verifyStatement, type StatementExport } from "../src/statement.js";
 import { EXPLORER, type Flag, type Hex } from "../src/types.js";
 
@@ -62,8 +63,10 @@ function renderStatement(box: HTMLElement, exp: StatementExport) {
     h("code", { class: "root" }, exp.root),
     h("div", { class: "row" },
       h("button", { id: "dl-json" }, "Download statement.json"),
-      h("button", { id: "dl-csv", class: "alt" }, "Download CSV")));
+      h("button", { id: "dl-csv", class: "alt" }, "Download CSV"),
+      h("button", { id: "dl-md", class: "alt" }, "Download audit report (.md)")));
   $("dl-json").onclick = () => download("statement.json", JSON.stringify(exp, null, 2), "application/json");
+  $("dl-md").onclick = () => download("report.md", renderMarkdown(exp), "text/markdown");
   $("dl-csv").onclick = () => download("statement.csv", toCsv(exp), "text/csv");
 }
 

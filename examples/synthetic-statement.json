@@ -286,7 +286,7 @@
       "lineIds": [
         "0x00000000000000000000000000000000000000000000000000000000004ce5fa:0"
       ],
-      "message": "Incoming dust transfer of 0.00 tUSD8 from 0xabcd...1234 imitates previously paid address 0xAbCd...1234."
+      "message": "Incoming dust transfer of 0.000001 tUSD8 from 0xabcd9999999999999999999999999999999991234 imitates the address you paid earlier, 0xAbCd000000000000000000000000000000001234. Do not copy addresses from your history."
     }
   ]
 }

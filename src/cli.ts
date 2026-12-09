@@ -5,6 +5,7 @@ import { balanceAt, headBlock, makeClient, scanTransfers } from "./chain.js";
 import { parseInvoicesCsv, parseTusd8 } from "./invoices.js";
 import { fmt } from "./ledger.js";
 import { buildStatement } from "./pipeline.js";
+import { renderMarkdown } from "./markdown.js";
 import { exportStatement, toCsv, verifyStatement, type StatementExport } from "./statement.js";
 import type { Hex } from "./types.js";
 
@@ -16,6 +17,8 @@ const HELP = `tally: the books for Aevum (tUSD8)
   tally verify <statement.json> [--root <0x..>] [--contract <0x..>]
       Check nobody edited the statement. --root compares to an anchored root;
       --contract looks the root up on a StatementAnchor contract.
+  tally markdown <statement.json> [--out report.md]
+      An auditor-readable report (summary, flags, ledger, fingerprint). Warns if the statement does not verify.
   tally anchor <statement.json> --contract <0x..>
       Write the root on chain. Needs TALLY_PRIVATE_KEY in the environment (a TEST key only).
 `;
@@ -77,6 +80,14 @@ async function verify(pos: string[], f: Record<string, string>) {
   if (!r.ok) process.exitCode = 1;
 }
 
+async function markdown(pos: string[], f: Record<string, string>) {
+  const exp = load(pos[0] ?? "");
+  const v = verifyStatement(exp);
+  if (!v.ok) console.error(`Warning: this statement does not verify (${v.problems[0] ?? "unknown problem"}). The report shows what the file says, not what is true.`);
+  const md = renderMarkdown(exp);
+  if (f.out) { writeFileSync(f.out, md); console.log(`Wrote ${f.out}`); } else process.stdout.write(md);
+}
+
 async function anchor(pos: string[], f: Record<string, string>) {
   const key = process.env.TALLY_PRIVATE_KEY as Hex | undefined;
   if (!key || !/^0x[0-9a-fA-F]{64}$/.test(key)) throw new Error("Set TALLY_PRIVATE_KEY (a TEST wallet key) in the environment.");
@@ -90,6 +101,6 @@ async function anchor(pos: string[], f: Record<string, string>) {
 
 const [cmd, ...rest] = process.argv.slice(2);
 const { pos, f } = flags(rest);
-const run = cmd === "report" ? report : cmd === "verify" ? verify : cmd === "anchor" ? anchor : undefined;
+const run = cmd === "report" ? report : cmd === "verify" ? verify : cmd === "anchor" ? anchor : cmd === "markdown" ? markdown : undefined;
 if (!run) { console.log(HELP); process.exit(cmd ? 1 : 0); }
 run(pos, f).catch((e: Error) => { console.error(`Error: ${e.message}`); process.exit(1); });
