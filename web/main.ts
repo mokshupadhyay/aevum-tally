@@ -115,7 +115,10 @@ async function onVerify() {
     } catch (e) { out.append(h("p", { class: "err" }, `Could not read the contract: ${(e as Error).message}`)); return; }
   }
   const r = verifyStatement(exp, anchoredRoot);
-  out.append(h("div", { class: `flag ${r.ok ? "ok" : "high"}` }, h("b", {}, r.ok ? "VERIFIED" : "FAILED"), r.ok ? " No line was edited since the statement was fingerprinted." : ""));
+  const note = !r.ok ? "" : anchoredRoot
+    ? " No line was edited, and the root is the one anchored on chain."
+    : " Every line matches its fingerprint, but this only proves the file agrees with itself. Someone who rewrote the lines and the fingerprints would pass too. Add the contract address to prove it is the original.";
+  out.append(h("div", { class: `flag ${r.ok ? (anchoredRoot ? "ok" : "warn") : "high"}` }, h("b", {}, r.ok ? (anchoredRoot ? "VERIFIED" : "CONSISTENT") : "FAILED"), note));
   for (const p of r.problems) out.append(h("div", { class: "flag warn" }, p));
 }
 

@@ -78,7 +78,8 @@ async function verify(pos: string[], f: Record<string, string>) {
     root = exp.root; // the contract answered for exactly this root
   }
   const r = verifyStatement(exp, root);
-  console.log(r.ok ? "OK: no line was edited." : "FAILED:");
+  if (r.ok && root === undefined) console.log("CONSISTENT: every line matches its fingerprint.\nThis only proves the file agrees with itself. Someone who rewrote the lines AND the fingerprints would pass too.\nTo prove it is the original, check the on-chain anchor: add --contract <address>.");
+  else console.log(r.ok ? "VERIFIED: no line was edited, and the root is the one anchored on chain." : "FAILED:");
   for (const p of r.problems) console.log(`  - ${p}`);
   if (!r.ok) process.exitCode = 1;
 }

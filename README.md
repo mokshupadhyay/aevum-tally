@@ -24,7 +24,7 @@ Without it:
 4. **Flags suspicious patterns:** repeated payment, split payment, look-alike dust sender, large first payment to a new payee.
 5. **Exports a tamper-evident statement.** Every line is hashed (keccak256 of a canonical JSON form); the hashes are folded into one Merkle root.
 6. **Anchors the root on chain** with `StatementAnchor` (first write is final).
-7. **Verifies later:** recomputes every hash, names the exact line that was edited, and checks the root against the chain.
+7. **Verifies later:** recomputes every hash and names the exact line that was edited. On its own that only proves a file agrees with itself, so the check that matters compares the root with the one on chain: a forger who rewrites the lines *and* the hashes still fails there.
 
 ## Try it
 
