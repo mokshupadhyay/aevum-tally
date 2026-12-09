@@ -26,7 +26,8 @@ Without it:
 3. **Matches payments to invoices** (CSV: `id,payee,amount,due`). Flags: duplicate payment of a paid invoice, overpayment, underpayment, payment with no invoice, invoice overdue.
 4. **Flags suspicious patterns:** repeated payment, split payment, look-alike dust sender, large first payment to a new payee.
 5. **Exports a tamper-evident statement.** Every line is hashed (keccak256 of a canonical JSON form); the hashes are folded into one Merkle root.
-6. **Anchors the root on chain** with `StatementAnchor` (first write is final).
+6. **Anchors the root on chain** with `StatementAnchor` (first write is final). The anchorer can later **retract** a statement they found wrong: the record stays, marked retracted, and the reason is logged on chain.
+7. **Signs in your own wallet.** The web app can anchor and retract through a browser wallet. It shows exactly what will be written, dry-runs the call first, and only then opens the wallet. The page never sees a key.
 7. **Verifies later:** recomputes every hash and names the exact line that was edited. On its own that only proves a file agrees with itself, so the check that matters compares the root with the one on chain: a forger who rewrites the lines *and* the hashes still fails there.
 
 ## Try it
@@ -52,6 +53,8 @@ npx tsx src/cli.ts verify out/statement.json
 TALLY_PRIVATE_KEY=0x... npx tsx src/cli.ts anchor out/statement.json --contract 0xAnchorAddress
 # Later: prove it is the anchored one
 npx tsx src/cli.ts verify out/statement.json --contract 0xAnchorAddress
+# Found a mistake? Only the wallet that anchored it can retract (the record stays, marked retracted)
+TALLY_PRIVATE_KEY=0x... npx tsx src/cli.ts retract out/statement.json --contract 0xAnchorAddress --reason "wrong invoice file"
 ```
 
 Docker (static page; not tested on the build machine, see Limits):

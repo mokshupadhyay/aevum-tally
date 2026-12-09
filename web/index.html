@@ -24,6 +24,7 @@
   .stats { display:grid; grid-template-columns: repeat(auto-fit, minmax(170px,1fr)); gap:10px; margin-top:16px; }
   .stat { border:1px solid var(--line); border-radius:8px; padding:10px 12px; background:#fff; } .num { font: 700 20px system-ui, sans-serif; }
   .flag { border-left: 5px solid var(--muted); background:#fff; padding: 8px 12px; margin: 6px 0; border-radius: 4px; font-size: 15px; }
+  .review { border:1px solid var(--line); border-left:4px solid var(--warn); border-radius:6px; padding:10px 12px; margin:10px 0; word-break:break-all; font-size:13px; }
   .flag.high { border-color: var(--bad); } .flag.warn { border-color: var(--warn); } .flag.info { border-color: #3b6ea5; } .flag.ok { border-color: var(--accent); }
   .scroll { max-height: 420px; overflow:auto; border:1px solid var(--line); border-radius:6px; }
   table { border-collapse: collapse; width:100%; font: 13px system-ui, sans-serif; background:#fff; }
@@ -68,6 +69,7 @@
 
   <footer>Aevum Testnet, chain 44005. Amounts are test tUSD8 with no real value. MIT licensed.</footer>
 </main>
+<script src="config.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
