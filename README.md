@@ -81,6 +81,8 @@ npx tsx src/cli.ts verify out/statement.json --contract <deployed address>
 
 ## Tests
 
+102 TypeScript tests (unit, end to end, and 40 seeded randomized replays) and 5 Foundry tests for the contract.
+
 
 ```bash
 npm test                  # vitest
@@ -115,11 +117,13 @@ The same TypeScript modules run in the CLI and in the browser, so the page and t
 - **Historical balance** relies on the RPC returning state for the chosen block. The closing balance is read from the node, not recomputed from genesis.
 - **Public RPC speed:** about 60,000 blocks (roughly 16 hours) per statement is practical.
 - **Docker image** is written but was not built on the development machine (Docker not installed there).
+- **The opening balance is checked against the chain** (balance one block before the range). If the node cannot serve that old state, the check is skipped and the CLI says so.
+- **Invoice matching is simple.** One open invoice for a payee plus a payment of a different amount is treated as an over- or underpayment of that invoice. Partial payments over several transfers are not modelled.
 - **Not audited.** Testnet only.
 
 ## AI assistance
 
-Written with Claude Code, with parts drafted by Antigravity (Gemini) from written specs. Every generated file was read, tested and edited before it was committed. See [NOTICE](NOTICE) for third-party software.
+Written with Claude Code. Some modules were drafted from written specs by helper agents: the anomaly detectors and the statement/verifier by Antigravity (Gemini), the Markdown report and the randomized property tests by free-pi. Every generated file was read, tested and edited before it was committed; for example the report was hardened against link injection, and the property tests were checked by deliberately breaking the code and confirming they fail. See [NOTICE](NOTICE) for third-party software.
 
 ## License
 

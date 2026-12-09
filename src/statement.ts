@@ -41,7 +41,7 @@ export interface VerifyResult {
   rootConsistent: boolean;
   /** true when no anchoredRoot was given, or it equals `root`. */
   matchesAnchor: boolean;
-  /** Plain sentences an auditor can read, e.g. "Line 0xabc...:3 was edited after the statement was anchored". Empty when ok. */
+  /** Plain sentences an auditor can read, e.g. "Line 0xabc...:3 was edited after the statement was fingerprinted". Empty when ok. */
   problems: string[];
 }
 
@@ -358,7 +358,7 @@ export function verifyStatement(
           if (!hexEqual(actual, published)) {
             editedLines.push(item.id);
             problems.push(
-              `Line ${item.id} was edited after the statement was anchored.`,
+              `Line ${item.id} was edited after the statement was fingerprinted.`,
             );
           } else if (!isValidExportLine(item)) {
             problems.push(`Line ${item.id || `#${i}`} has invalid fields.`);
