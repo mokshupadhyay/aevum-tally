@@ -6,6 +6,9 @@ Tally reads tUSD8 payments from the Aevum testnet, builds a ledger for one walle
 
 Built for the Aevum Builder Challenge #1 (QDay x DoraHacks). Aevum Testnet only. Test tokens, no real value.
 
+**Live app:** https://aevum-tally.vercel.app (reads the public Aevum RPC from your browser; paste any wallet address)  
+**Code:** https://github.com/mokshupadhyay/aevum-tally
+
 ## The problem
 
 On Aevum, wallets and AI agents pay each other in tUSD8, often gasless (EIP-3009). Sending money is well covered: spending limits, session keys, quantum-safe signing. What is missing is the step after: *"what did we pay, to whom, did it match what we owed, and can an auditor trust this record?"*
