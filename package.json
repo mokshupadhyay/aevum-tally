@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc --noEmit && tsc -p tsconfig.web.json",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.web.json && tsc -p tsconfig.scripts.json",
     "tally": "tsx src/cli.ts",
     "build:web": "esbuild web/main.ts --bundle --minify --format=iife --target=es2022 --outfile=web/app.js"
   },

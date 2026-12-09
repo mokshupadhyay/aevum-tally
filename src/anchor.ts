@@ -6,6 +6,9 @@ import type { StatementExport } from "./statement.js";
 
 export const anchorAbi = parseAbi([
   "function anchor(address wallet, bytes32 root, uint64 fromBlock, uint64 toBlock, uint32 lineCount)",
+  "error EmptyRoot()",
+  "error BadRange()",
+  "error AlreadyAnchored()",
   "function find(address wallet, bytes32 root) view returns (bool found, (address anchorer, uint64 anchoredAt, uint64 fromBlock, uint64 toBlock, uint32 lineCount) a)",
 ]);
 

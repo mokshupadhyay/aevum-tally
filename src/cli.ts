@@ -37,10 +37,13 @@ function flags(args: string[]) {
 const isAddr = (s: string | undefined): s is Hex => !!s && /^0x[0-9a-fA-F]{40}$/.test(s);
 const load = (p: string) => JSON.parse(readFileSync(p, "utf8")) as StatementExport;
 
+// TALLY_RPC points the tool at another node (for example a local test chain). Default is the public Aevum RPC.
+const RPC = process.env.TALLY_RPC || undefined;
+
 async function report(pos: string[], f: Record<string, string>) {
   const wallet = pos[0];
   if (!isAddr(wallet)) throw new Error("Give a wallet address: tally report 0x...");
-  const client = makeClient();
+  const client = makeClient(RPC);
   const head = await headBlock(client);
   const toBlock = f.to ? Number(f.to) : head;
   const fromBlock = Math.max(0, toBlock - (f.blocks ? Number(f.blocks) : 20_000) + 1);
@@ -69,7 +72,7 @@ async function verify(pos: string[], f: Record<string, string>) {
   let root = isAddr(f.root) ? undefined : (f.root as Hex | undefined);
   if (f.contract) {
     if (!isAddr(f.contract)) throw new Error("--contract must be an address");
-    const a = await findAnchor(makeClient(), f.contract, exp);
+    const a = await findAnchor(makeClient(RPC), f.contract, exp);
     if (!a) { console.log("NOT ANCHORED: this wallet and root are not on that contract."); process.exitCode = 1; return; }
     console.log(`Anchored by ${a.anchorer} at ${new Date(a.anchoredAt * 1000).toISOString()} (blocks ${a.fromBlock}-${a.toBlock}, ${a.lineCount} lines)`);
     root = exp.root; // the contract answered for exactly this root
@@ -95,7 +98,12 @@ async function anchor(pos: string[], f: Record<string, string>) {
   const exp = load(pos[0] ?? "");
   const v = verifyStatement(exp);
   if (!v.ok) throw new Error(`Refusing to anchor a statement that does not verify: ${v.problems[0]}`);
-  const r = await sendAnchor(makeClient(), f.contract, key, exp);
+  let r: Awaited<ReturnType<typeof sendAnchor>>;
+  try { r = await sendAnchor(makeClient(RPC), f.contract, key, exp, RPC); }
+  catch (e) {
+    if (/AlreadyAnchored/.test((e as Error).message)) throw new Error("This wallet and root were already anchored on that contract. The first anchor is final; nothing to do.");
+    throw e;
+  }
   console.log(`Anchored root ${exp.root}\n  tx ${r.hash}\n  ${r.url}`);
 }
 
