@@ -1,6 +1,6 @@
 import { findAnchor } from "../src/anchor.js";
 import { balanceAt, headBlock, makeClient, scanTransfers } from "../src/chain.js";
-import { parseInvoicesCsv } from "../src/invoices.js";
+import { parseInvoicesCsv, parseTusd8 } from "../src/invoices.js";
 import { fmt } from "../src/ledger.js";
 import { buildStatement } from "../src/pipeline.js";
 import { exportStatement, toCsv, verifyStatement, type StatementExport } from "../src/statement.js";
@@ -87,7 +87,7 @@ async function onBuild() {
     const closing = await balanceAt(client, wallet, toBlock);
     if (closing === undefined) throw new Error("The node would not return this wallet's balance.");
     const transfers = await scanTransfers(client, { fromBlock, toBlock, onProgress: (d, t) => (status.textContent = `Reading the chain… ${d}/${t} windows`) });
-    const s = buildStatement({ wallet, transfers, fromBlock, toBlock, invoices, closingBalance: closing, now: Math.floor(Date.now() / 1000) });
+    const s = buildStatement({ wallet, transfers, fromBlock, toBlock, invoices, closingBalance: closing, now: Math.floor(Date.now() / 1000), anomalyOptions: { largeAmount: parseTusd8($<HTMLInputElement>("large").value || "10000") } });
     renderStatement(out, exportStatement(s));
   } catch (e) {
     clear(out); out.append(h("p", { class: "err" }, (e as Error).message));

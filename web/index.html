@@ -47,6 +47,8 @@
     <input id="blocks" type="number" value="20000" min="1" max="60000">
     <label for="toblock">Up to block (leave empty for the latest)</label>
     <input id="toblock" type="number" placeholder="e.g. 5217200" min="1">
+    <label for="large">A payment counts as "large" from (tUSD8)</label>
+    <input id="large" type="number" value="10000" min="0.000001" step="any">
     <label for="invoices">Invoices (optional CSV: id,payee,amount,due)</label>
     <textarea id="invoices" placeholder="id,payee,amount,due&#10;INV-1001,0x…,25.00,2026-12-31" spellcheck="false"></textarea>
     <div class="row"><button id="build-go">Build statement</button><button id="sample-invoices" class="alt">Show invoice format</button></div>

@@ -211,7 +211,7 @@ describe("detectAnomalies", () => {
     expect(dustFlags[0]?.kind).toBe("lookalike_dust");
     expect(dustFlags[0]?.severity).toBe("high");
     expect(dustFlags[0]?.lineIds).toEqual([exactDust.id]);
-    expect(dustFlags[0]?.message).toContain("1.00 tUSD8");
+    expect(dustFlags[0]?.message).toContain("1 tUSD8");
   });
 
   it("does not flag dust from an address that was itself paid, nor lookalikes before any matching payment", () => {
@@ -298,8 +298,8 @@ describe("detectAnomalies", () => {
     expect(flags.map((f) => f.kind)).toEqual(["repeat_payment", "lookalike_dust"]);
     expect(flags[0]?.lineIds).toEqual([p1.id, p2.id]);
     expect(flags[1]?.lineIds).toEqual([poisonDust.id]);
-    expect(flags[1]?.message).toContain("0xaBcD...Ef12");
-    expect(flags[1]?.message).toContain("0xABCD...EF12");
+    // Full addresses, so the reader can see the part that differs.
+    expect(flags[1]?.message).toContain(mixedLookalike);
     expect(flags[1]?.message).toContain("0.25 tUSD8");
   });
 

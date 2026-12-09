@@ -32,6 +32,13 @@ function formatTusd8(amount: bigint): string {
   return `${negative ? "-" : ""}${whole}.${frac} tUSD8`;
 }
 
+/** Exact amount, no rounding: 1n -> "0.000001". Dust would show as 0.00 with two decimals. */
+function exactTusd8(amount: bigint): string {
+  const whole = amount / 1_000_000n;
+  const frac = (amount % 1_000_000n).toString().padStart(6, "0").replace(/0+$/, "");
+  return frac ? `${whole}.${frac}` : `${whole}`;
+}
+
 function shortAddr(addr: Hex): string {
   if (addr.length <= 10) return addr;
   return `0x${addr.slice(2, 6)}...${addr.slice(-4)}`;
@@ -207,7 +214,8 @@ export function detectAnomalies(
             kind: "lookalike_dust",
             severity: "high",
             lineIds: [l.id],
-            message: `Incoming dust transfer of ${formatTusd8(l.amount)} from ${shortAddr(l.counterparty)} imitates previously paid address ${shortAddr(earlierPaid.counterparty)}.`,
+            // Full addresses on purpose: a look-alike is built to be identical in its first and last characters, so a shortened form hides the difference.
+            message: `Incoming dust transfer of ${exactTusd8(l.amount)} tUSD8 from ${l.counterparty} imitates the address you paid earlier, ${earlierPaid.counterparty}. Do not copy addresses from your history.`,
           },
         });
       }

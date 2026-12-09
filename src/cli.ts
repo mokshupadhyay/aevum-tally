@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { findAnchor, sendAnchor } from "./anchor.js";
 import { balanceAt, headBlock, makeClient, scanTransfers } from "./chain.js";
-import { parseInvoicesCsv } from "./invoices.js";
+import { parseInvoicesCsv, parseTusd8 } from "./invoices.js";
 import { fmt } from "./ledger.js";
 import { buildStatement } from "./pipeline.js";
 import { exportStatement, toCsv, verifyStatement, type StatementExport } from "./statement.js";
@@ -10,9 +10,9 @@ import type { Hex } from "./types.js";
 
 const HELP = `tally: the books for Aevum (tUSD8)
 
-  tally report <wallet> [--blocks 20000] [--to <block>] [--invoices file.csv] [--out dir]
+  tally report <wallet> [--blocks 20000] [--to <block>] [--invoices file.csv] [--large 10000] [--dust 1] [--out dir]
       Read the chain (read-only), build the ledger, match invoices, flag oddities,
-      and write statement.json + statement.csv + a plain summary.
+      (--large / --dust set what counts as a large payment / dust, in tUSD8), and write statement.json + statement.csv + a plain summary.
   tally verify <statement.json> [--root <0x..>] [--contract <0x..>]
       Check nobody edited the statement. --root compares to an anchored root;
       --contract looks the root up on a StatementAnchor contract.
@@ -47,7 +47,8 @@ async function report(pos: string[], f: Record<string, string>) {
 
   process.stderr.write(`Scanning blocks ${fromBlock}-${toBlock}...\n`);
   const all = await scanTransfers(client, { fromBlock, toBlock, onProgress: (d, t) => d % 5 === 0 && process.stderr.write(`  ${d}/${t} windows\n`) });
-  const s = buildStatement({ wallet, transfers: all, fromBlock, toBlock, invoices, closingBalance: closing, now: Math.floor(Date.now() / 1000) });
+  const s = buildStatement({ wallet, transfers: all, fromBlock, toBlock, invoices, closingBalance: closing, now: Math.floor(Date.now() / 1000),
+    anomalyOptions: { ...(f.large ? { largeAmount: parseTusd8(f.large) } : {}), ...(f.dust ? { dustMax: parseTusd8(f.dust) } : {}) } });
   const exp = exportStatement(s);
 
   const dir = f.out ?? "out";

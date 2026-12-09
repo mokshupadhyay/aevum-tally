@@ -1,0 +1,103 @@
+# Tally: the books for Aevum
+
+Who got paid, did it match what you owed, and has the record been touched?
+
+Tally reads tUSD8 payments from the Aevum testnet, builds a ledger for one wallet, matches payments to invoices, flags the patterns an accountant would stop on, and writes a **fingerprint of the statement on chain** so nobody can quietly edit it later.
+
+Built for the Aevum Builder Challenge #1 (QDay x DoraHacks). Aevum Testnet only. Test tokens, no real value.
+
+## The problem
+
+On Aevum, wallets and AI agents pay each other in tUSD8, often gasless (EIP-3009). Sending money is well covered: spending limits, session keys, quantum-safe signing. What is missing is the step after: *"what did we pay, to whom, did it match what we owed, and can an auditor trust this record?"*
+
+Without it:
+- an invoice gets paid twice and nobody notices;
+- a large payment is split into small ones to stay under a limit;
+- a lookalike address sends a 0.0001 tUSD8 "dust" transfer so that you copy the wrong address from your history later (address poisoning);
+- a CSV exported for the auditor can be edited, and nobody can prove it.
+
+## What it does
+
+1. **Reads** every tUSD8 `Transfer` for a wallet, read-only, in windows the public RPC accepts (max 1,000 blocks per `eth_getLogs`). Gasless payments are marked via the `AuthorizationUsed` event.
+2. **Builds a ledger** with a running balance. The opening balance is derived from the closing balance read on chain, so the statement always adds up.
+3. **Matches payments to invoices** (CSV: `id,payee,amount,due`). Flags: duplicate payment of a paid invoice, overpayment, underpayment, payment with no invoice, invoice overdue.
+4. **Flags suspicious patterns:** repeated payment, split payment, look-alike dust sender, large first payment to a new payee.
+5. **Exports a tamper-evident statement.** Every line is hashed (keccak256 of a canonical JSON form); the hashes are folded into one Merkle root.
+6. **Anchors the root on chain** with `StatementAnchor` (first write is final).
+7. **Verifies later:** recomputes every hash, names the exact line that was edited, and checks the root against the chain.
+
+## Try it
+
+Requires Node 22.
+
+```bash
+npm install
+npm run build:web          # builds web/app.js
+npx serve web              # or: python3 -m http.server -d web 8000
+```
+
+Open the page, paste a wallet address, choose how many recent blocks, press **Build statement**. It reads the public RPC straight from your browser; nothing is sent to us and nothing is signed.
+
+Command line:
+
+```bash
+# Read-only: statement + flags for a wallet
+npx tsx src/cli.ts report 0xYourWallet --blocks 20000 --invoices examples/invoices.csv --out out
+# Check that nobody edited it
+npx tsx src/cli.ts verify out/statement.json
+# Write the root on chain (needs a TEST key in the environment; never commit it)
+TALLY_PRIVATE_KEY=0x... npx tsx src/cli.ts anchor out/statement.json --contract 0xAnchorAddress
+# Later: prove it is the anchored one
+npx tsx src/cli.ts verify out/statement.json --contract 0xAnchorAddress
+```
+
+Docker (static page; not tested on the build machine, see Limits):
+
+```bash
+docker build -t aevum-tally . && docker run --rm -p 8080:80 aevum-tally
+```
+
+## Tests
+
+```bash
+npm test                  # vitest
+npm run typecheck         # tsc for node code and the browser app
+forge-foundry test        # Solidity (Foundry); on some machines the binary is just `forge`
+```
+
+## Architecture
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). In short:
+
+```
+Aevum RPC ──> chain.ts ──> ledger.ts ──> reconcile.ts ──> anomalies.ts ──> statement.ts ──> StatementAnchor
+ (logs)      scan windows   running       match invoices    pattern flags    hash + Merkle     (on chain)
+                            balance                                          export + verify
+```
+
+The same TypeScript modules run in the CLI and in the browser, so the page and the command line produce the same fingerprint for the same data.
+
+## Testnet evidence
+
+> Filled in after deployment. Nothing below is claimed until the links exist.
+
+- StatementAnchor contract: *not deployed yet*
+- Anchor transaction(s): *none yet*
+- Real tUSD8 transactions read by Tally: any wallet on chain 44005 works; e.g. the browser app and CLI were checked against the live RPC and agreed on the same fingerprint for the same wallet and block range.
+
+## Limits (read these)
+
+- **Heuristics, not accusations.** Flags say "look here", not "this is fraud". Thresholds are defaults you can change in code.
+- **Look-alike detection** compares the first and last 4 hex characters of an incoming dust sender with addresses you have already paid. It can miss other imitation styles.
+- **Historical balance** relies on the RPC returning state for the chosen block. The closing balance is read from the node, not recomputed from genesis.
+- **Public RPC speed:** about 60,000 blocks (roughly 16 hours) per statement is practical.
+- **Docker image** is written but was not built on the development machine (Docker not installed there).
+- **Not audited.** Testnet only.
+
+## AI assistance
+
+Written with Claude Code, with parts drafted by Antigravity (Gemini) from written specs. Every generated file was read, tested and edited before it was committed. See [NOTICE](NOTICE) for third-party software.
+
+## License
+
+MIT. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

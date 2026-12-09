@@ -1,0 +1,18 @@
+Tally (aevum-tally) is MIT licensed. See LICENSE.
+
+Third-party software it uses or ships with:
+
+- viem            MIT          https://github.com/wevm/viem            (chain access, hashing, ABI encoding)
+- forge-std       MIT or Apache-2.0  https://github.com/foundry-rs/forge-std  (Solidity test helpers; contracts/test only)
+- esbuild         MIT          https://github.com/evanw/esbuild        (bundles the browser app; build time only)
+- TypeScript      Apache-2.0   https://github.com/microsoft/TypeScript (build time only)
+- vitest          MIT          https://github.com/vitest-dev/vitest    (tests; build time only)
+- tsx             MIT          https://github.com/privatenumber/tsx    (runs the CLI; build time only)
+
+External services it talks to (read-only unless you run `tally anchor`):
+
+- Aevum Testnet public RPC, https://rpc-test.qday.info (QDay). Test tokens only.
+- Aevum Testnet explorer, https://explorer-test.qday.info, used for links.
+
+AI assistance: parts of the code were drafted by Antigravity (Gemini) and free-pi models from written specs,
+and the rest with Claude Code. Every generated file was read, tested and edited by the maintainer before it was committed.
