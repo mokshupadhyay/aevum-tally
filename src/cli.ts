@@ -1,0 +1,94 @@
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { findAnchor, sendAnchor } from "./anchor.js";
+import { balanceAt, headBlock, makeClient, scanTransfers } from "./chain.js";
+import { parseInvoicesCsv } from "./invoices.js";
+import { fmt } from "./ledger.js";
+import { buildStatement } from "./pipeline.js";
+import { exportStatement, toCsv, verifyStatement, type StatementExport } from "./statement.js";
+import type { Hex } from "./types.js";
+
+const HELP = `tally: the books for Aevum (tUSD8)
+
+  tally report <wallet> [--blocks 20000] [--to <block>] [--invoices file.csv] [--out dir]
+      Read the chain (read-only), build the ledger, match invoices, flag oddities,
+      and write statement.json + statement.csv + a plain summary.
+  tally verify <statement.json> [--root <0x..>] [--contract <0x..>]
+      Check nobody edited the statement. --root compares to an anchored root;
+      --contract looks the root up on a StatementAnchor contract.
+  tally anchor <statement.json> --contract <0x..>
+      Write the root on chain. Needs TALLY_PRIVATE_KEY in the environment (a TEST key only).
+`;
+
+function flags(args: string[]) {
+  const pos: string[] = [];
+  const f: Record<string, string> = {};
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i]!;
+    if (a.startsWith("--")) f[a.slice(2)] = args[++i] ?? "";
+    else pos.push(a);
+  }
+  return { pos, f };
+}
+
+const isAddr = (s: string | undefined): s is Hex => !!s && /^0x[0-9a-fA-F]{40}$/.test(s);
+const load = (p: string) => JSON.parse(readFileSync(p, "utf8")) as StatementExport;
+
+async function report(pos: string[], f: Record<string, string>) {
+  const wallet = pos[0];
+  if (!isAddr(wallet)) throw new Error("Give a wallet address: tally report 0x...");
+  const client = makeClient();
+  const head = await headBlock(client);
+  const toBlock = f.to ? Number(f.to) : head;
+  const fromBlock = Math.max(0, toBlock - (f.blocks ? Number(f.blocks) : 20_000) + 1);
+  const invoices = f.invoices ? parseInvoicesCsv(readFileSync(f.invoices, "utf8")) : [];
+  const closing = await balanceAt(client, wallet, toBlock);
+  if (closing === undefined) throw new Error("The node has no balance for that block. Use a more recent --to.");
+
+  process.stderr.write(`Scanning blocks ${fromBlock}-${toBlock}...\n`);
+  const all = await scanTransfers(client, { fromBlock, toBlock, onProgress: (d, t) => d % 5 === 0 && process.stderr.write(`  ${d}/${t} windows\n`) });
+  const s = buildStatement({ wallet, transfers: all, fromBlock, toBlock, invoices, closingBalance: closing, now: Math.floor(Date.now() / 1000) });
+  const exp = exportStatement(s);
+
+  const dir = f.out ?? "out";
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "statement.json"), JSON.stringify(exp, null, 2));
+  writeFileSync(join(dir, "statement.csv"), toCsv(exp));
+  console.log(`Wallet ${wallet}  blocks ${fromBlock}-${toBlock}`);
+  console.log(`Opening ${fmt(s.openingBalance)}  Closing ${fmt(s.closingBalance)} tUSD8  |  ${s.lines.length} payments, ${s.flags.length} flags`);
+  for (const fl of s.flags) console.log(`  [${fl.severity}] ${fl.message}`);
+  console.log(`Root ${exp.root}\nWrote ${dir}/statement.json and ${dir}/statement.csv`);
+}
+
+async function verify(pos: string[], f: Record<string, string>) {
+  const exp = load(pos[0] ?? "");
+  let root = isAddr(f.root) ? undefined : (f.root as Hex | undefined);
+  if (f.contract) {
+    if (!isAddr(f.contract)) throw new Error("--contract must be an address");
+    const a = await findAnchor(makeClient(), f.contract, exp);
+    if (!a) { console.log("NOT ANCHORED: this wallet and root are not on that contract."); process.exitCode = 1; return; }
+    console.log(`Anchored by ${a.anchorer} at ${new Date(a.anchoredAt * 1000).toISOString()} (blocks ${a.fromBlock}-${a.toBlock}, ${a.lineCount} lines)`);
+    root = exp.root; // the contract answered for exactly this root
+  }
+  const r = verifyStatement(exp, root);
+  console.log(r.ok ? "OK: no line was edited." : "FAILED:");
+  for (const p of r.problems) console.log(`  - ${p}`);
+  if (!r.ok) process.exitCode = 1;
+}
+
+async function anchor(pos: string[], f: Record<string, string>) {
+  const key = process.env.TALLY_PRIVATE_KEY as Hex | undefined;
+  if (!key || !/^0x[0-9a-fA-F]{64}$/.test(key)) throw new Error("Set TALLY_PRIVATE_KEY (a TEST wallet key) in the environment.");
+  if (!isAddr(f.contract)) throw new Error("--contract <address> is required");
+  const exp = load(pos[0] ?? "");
+  const v = verifyStatement(exp);
+  if (!v.ok) throw new Error(`Refusing to anchor a statement that does not verify: ${v.problems[0]}`);
+  const r = await sendAnchor(makeClient(), f.contract, key, exp);
+  console.log(`Anchored root ${exp.root}\n  tx ${r.hash}\n  ${r.url}`);
+}
+
+const [cmd, ...rest] = process.argv.slice(2);
+const { pos, f } = flags(rest);
+const run = cmd === "report" ? report : cmd === "verify" ? verify : cmd === "anchor" ? anchor : undefined;
+if (!run) { console.log(HELP); process.exit(cmd ? 1 : 0); }
+run(pos, f).catch((e: Error) => { console.error(`Error: ${e.message}`); process.exit(1); });
