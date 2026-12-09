@@ -38,9 +38,12 @@ describe("netChange and fmt", () => {
   it("nets in and out and ignores self-transfers", () => {
     expect(netChange([t(1, 0, A, ME, 5n), t(2, 0, ME, A, 2n), t(3, 0, ME, ME, 100n)], ME)).toBe(3n);
   });
-  it("formats with two decimals", () => {
+  it("formats with two decimals when exact, and never hides smaller amounts", () => {
     expect(fmt(12_500_000n)).toBe("12.50");
-    expect(fmt(1n)).toBe("0.00");
+    expect(fmt(1n)).toBe("0.000001");
+    expect(fmt(4_000n)).toBe("0.004");
+    expect(fmt(999_999n)).toBe("0.999999");
+    expect(fmt(0n)).toBe("0.00");
     expect(fmt(-1_230_000n)).toBe("-1.23");
   });
 });

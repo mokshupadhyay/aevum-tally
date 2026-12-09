@@ -20,6 +20,7 @@ const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 const short = (a: Hex) => `${a.slice(0, 6)}...${a.slice(-4)}`;
 const abs = (n: bigint) => (n < 0n ? -n : n);
 const DAY = 86_400;
+const cmp = (a: bigint, b: bigint) => (a < b ? -1 : a > b ? 1 : 0);
 
 export function reconcile(lines: LedgerLine[], invoices: Invoice[], opts: ReconcileOptions): ReconcileResult {
   const tol = opts.toleranceUnits ?? 0n;
@@ -42,7 +43,7 @@ export function reconcile(lines: LedgerLine[], invoices: Invoice[], opts: Reconc
     // 1. an unpaid invoice of about this size: exact first, then nearest, then earliest due
     const open = mine
       .filter((inv) => !paid.has(inv.id) && near(inv))
-      .sort((a, b) => Number(abs(a.amount - l.amount) - abs(b.amount - l.amount)) || dueKey(a) - dueKey(b));
+      .sort((a, b) => cmp(abs(a.amount - l.amount), abs(b.amount - l.amount)) || dueKey(a) - dueKey(b));
     const hit = open[0];
     if (hit) {
       paid.add(hit.id);

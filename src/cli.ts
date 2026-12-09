@@ -7,7 +7,7 @@ import { fmt } from "./ledger.js";
 import { buildStatement } from "./pipeline.js";
 import { renderMarkdown } from "./markdown.js";
 import { exportStatement, toCsv, verifyStatement, type StatementExport } from "./statement.js";
-import type { Hex } from "./types.js";
+import { AEVUM_CHAIN_ID, type Hex } from "./types.js";
 
 const HELP = `tally: the books for Aevum (tUSD8)
 
@@ -51,9 +51,11 @@ async function report(pos: string[], f: Record<string, string>) {
   const closing = await balanceAt(client, wallet, toBlock);
   if (closing === undefined) throw new Error("The node has no balance for that block. Use a more recent --to.");
 
+  const openingOnChain = fromBlock > 0 ? await balanceAt(client, wallet, fromBlock - 1) : 0n;
+  if (openingOnChain === undefined) process.stderr.write("Note: the node has no state for the block before this range, so the opening balance could not be checked independently.\n");
   process.stderr.write(`Scanning blocks ${fromBlock}-${toBlock}...\n`);
   const all = await scanTransfers(client, { fromBlock, toBlock, onProgress: (d, t) => d % 5 === 0 && process.stderr.write(`  ${d}/${t} windows\n`) });
-  const s = buildStatement({ wallet, transfers: all, fromBlock, toBlock, invoices, closingBalance: closing, now: Math.floor(Date.now() / 1000),
+  const s = buildStatement({ wallet, transfers: all, fromBlock, toBlock, invoices, closingBalance: closing, openingBalanceOnChain: openingOnChain, now: Math.floor(Date.now() / 1000),
     anomalyOptions: { ...(f.large ? { largeAmount: parseTusd8(f.large) } : {}), ...(f.dust ? { dustMax: parseTusd8(f.dust) } : {}) } });
   const exp = exportStatement(s);
 
@@ -62,7 +64,8 @@ async function report(pos: string[], f: Record<string, string>) {
   writeFileSync(join(dir, "statement.json"), JSON.stringify(exp, null, 2));
   writeFileSync(join(dir, "statement.csv"), toCsv(exp));
   console.log(`Wallet ${wallet}  blocks ${fromBlock}-${toBlock}`);
-  console.log(`Opening ${fmt(s.openingBalance)}  Closing ${fmt(s.closingBalance)} tUSD8  |  ${s.lines.length} payments, ${s.flags.length} flags`);
+  const urgent = s.flags.filter((x) => x.severity !== "info").length;
+  console.log(`Opening ${fmt(s.openingBalance)}  Closing ${fmt(s.closingBalance)} tUSD8  |  ${s.lines.length} payments, ${urgent} to look at, ${s.flags.length - urgent} notes`);
   for (const fl of s.flags) console.log(`  [${fl.severity}] ${fl.message}`);
   console.log(`Root ${exp.root}\nWrote ${dir}/statement.json and ${dir}/statement.csv`);
 }
@@ -97,6 +100,8 @@ async function anchor(pos: string[], f: Record<string, string>) {
   if (!key || !/^0x[0-9a-fA-F]{64}$/.test(key)) throw new Error("Set TALLY_PRIVATE_KEY (a TEST wallet key) in the environment.");
   if (!isAddr(f.contract)) throw new Error("--contract <address> is required");
   const exp = load(pos[0] ?? "");
+  const chainId = await makeClient(RPC).getChainId();
+  if (chainId !== AEVUM_CHAIN_ID) throw new Error(`Wrong chain: expected ${AEVUM_CHAIN_ID} (Aevum Testnet), the node says ${chainId}. Nothing signed.`);
   const v = verifyStatement(exp);
   if (!v.ok) throw new Error(`Refusing to anchor a statement that does not verify: ${v.problems[0]}`);
   let r: Awaited<ReturnType<typeof sendAnchor>>;

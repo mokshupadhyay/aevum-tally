@@ -1,3 +1,4 @@
+import { fmt } from "./ledger.js";
 import type { Flag, Hex, LedgerLine } from "./types.js";
 
 export interface AnomalyOptions {
@@ -23,20 +24,7 @@ interface RankedFlag {
 }
 
 function formatTusd8(amount: bigint): string {
-  const negative = amount < 0n;
-  const abs = negative ? -amount : amount;
-  // Base units have 6 decimals; round half-up to 2 decimal places (10_000n = 0.01 tUSD8).
-  const cents = (abs + 5_000n) / 10_000n;
-  const whole = cents / 100n;
-  const frac = (cents % 100n).toString().padStart(2, "0");
-  return `${negative ? "-" : ""}${whole}.${frac} tUSD8`;
-}
-
-/** Exact amount, no rounding: 1n -> "0.000001". Dust would show as 0.00 with two decimals. */
-function exactTusd8(amount: bigint): string {
-  const whole = amount / 1_000_000n;
-  const frac = (amount % 1_000_000n).toString().padStart(6, "0").replace(/0+$/, "");
-  return frac ? `${whole}.${frac}` : `${whole}`;
+  return `${fmt(amount)} tUSD8`;
 }
 
 function shortAddr(addr: Hex): string {
@@ -215,7 +203,7 @@ export function detectAnomalies(
             severity: "high",
             lineIds: [l.id],
             // Full addresses on purpose: a look-alike is built to be identical in its first and last characters, so a shortened form hides the difference.
-            message: `Incoming dust transfer of ${exactTusd8(l.amount)} tUSD8 from ${l.counterparty} imitates the address you paid earlier, ${earlierPaid.counterparty}. Do not copy addresses from your history.`,
+            message: `Incoming dust transfer of ${fmt(l.amount)} tUSD8 from ${l.counterparty} imitates the address you paid earlier, ${earlierPaid.counterparty}. Do not copy addresses from your history.`,
           },
         });
       }

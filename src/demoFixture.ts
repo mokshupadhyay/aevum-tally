@@ -1,3 +1,4 @@
+import { fmt } from "./ledger.js";
 import { buildStatement } from "./pipeline.js";
 import { exportStatement, type StatementExport } from "./statement.js";
 import type { Hex, Invoice, Transfer } from "./types.js";
@@ -64,4 +65,4 @@ export function demoStatement(): StatementExport {
   );
 }
 
-export const demoInvoicesCsv = ["id,payee,amount,due", ...demoInvoices.map((i) => `${i.id},${i.payee},${Number(i.amount) / 1e6},${new Date((i.dueBy ?? 0) * 1000).toISOString().slice(0, 10)}`)].join("\n") + "\n";
+export const demoInvoicesCsv = ["id,payee,amount,due", ...demoInvoices.map((i) => `${i.id},${i.payee},${fmt(i.amount)},${new Date((i.dueBy ?? 0) * 1000).toISOString().slice(0, 10)}`)].join("\n") + "\n";

@@ -8,3 +8,4 @@ broadcast/
 cache/
 out/
 web/app.js
+.demo-progress.json*

@@ -29,6 +29,7 @@ export async function sendAnchor(client: PublicClient, contract: Hex, privateKey
     address: contract, abi: anchorAbi, functionName: "anchor",
     args: [exp.wallet, exp.root, BigInt(exp.fromBlock), BigInt(exp.toBlock), exp.lines.length],
   });
-  await client.waitForTransactionReceipt({ hash });
+  const receipt = await client.waitForTransactionReceipt({ hash });
+  if (receipt.status !== "success") throw new Error(`The anchor transaction was mined but reverted: ${EXPLORER}/tx/${hash}`);
   return { hash, url: `${EXPLORER}/tx/${hash}`, from: account.address };
 }

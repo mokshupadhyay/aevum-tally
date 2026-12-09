@@ -211,7 +211,7 @@ describe("detectAnomalies", () => {
     expect(dustFlags[0]?.kind).toBe("lookalike_dust");
     expect(dustFlags[0]?.severity).toBe("high");
     expect(dustFlags[0]?.lineIds).toEqual([exactDust.id]);
-    expect(dustFlags[0]?.message).toContain("1 tUSD8");
+    expect(dustFlags[0]?.message).toContain("1.00 tUSD8");
   });
 
   it("does not flag dust from an address that was itself paid, nor lookalikes before any matching payment", () => {

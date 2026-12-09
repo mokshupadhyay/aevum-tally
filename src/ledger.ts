@@ -41,11 +41,12 @@ export function netChange(transfers: Transfer[], wallet: Hex): bigint {
   return net;
 }
 
-/** tUSD8 with 2 decimals for sentences: 12_500_000n becomes "12.50". */
+/** tUSD8 for sentences. Two decimals when that is exact (12_500_000n -> "12.50"); otherwise every digit, trimmed (1n -> "0.000001"). Never rounds: a report must not hide dust or a small difference. */
 export function fmt(units: bigint): string {
   const neg = units < 0n;
   const abs = neg ? -units : units;
   const whole = abs / 1_000_000n;
-  const cents = (abs % 1_000_000n) / 10_000n;
-  return `${neg ? "-" : ""}${whole.toString()}.${cents.toString().padStart(2, "0")}`;
+  let frac = (abs % 1_000_000n).toString().padStart(6, "0").replace(/0+$/, "");
+  if (frac.length < 2) frac = frac.padEnd(2, "0");
+  return `${neg ? "-" : ""}${whole.toString()}.${frac}`;
 }

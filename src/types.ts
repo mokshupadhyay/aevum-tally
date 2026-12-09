@@ -51,7 +51,8 @@ export type FlagKind =
   | "overpayment"
   | "underpayment"
   | "unmatched_payment" // an outgoing payment that matches no invoice
-  | "unpaid_invoice"; // past its due date with no matching payment
+  | "unpaid_invoice" // past its due date with no matching payment
+  | "ledger_mismatch"; // the transfers read do not add up to the balances on chain: some may be missing or doubled
 
 export type Severity = "info" | "warn" | "high";
 

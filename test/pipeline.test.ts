@@ -48,4 +48,24 @@ describe("buildStatement end to end", () => {
     const s = buildStatement({ wallet: ME, transfers: [tx(20, ME, SHOP, 5_000_000n)], fromBlock: 1, toBlock: 30, closingBalance: 0n, now: 5_000, invoices: [] });
     expect(s.flags).toEqual([]);
   });
+  it("flags a ledger that does not tie to the chain (a missing transfer)", () => {
+    // Chain says the wallet held 15 before the range, but the transfers we read imply 15 + 50 = 65, as if one 50 payment was dropped.
+    const s = buildStatement({
+      wallet: ME, transfers: [tx(10, SHOP, ME, 100_000_000n)], fromBlock: 5, toBlock: 30, closingBalance: 65_000_000n,
+      openingBalanceOnChain: 15_000_000n, now: 5_000, invoices: [],
+    });
+    expect(s.flags.map((f) => f.kind)).toEqual(["ledger_mismatch"]);
+    expect(s.flags[0]!.severity).toBe("high");
+  });
+  it("is quiet when the independent opening balance agrees, or cannot be read", () => {
+    const base = { wallet: ME, transfers: [tx(10, SHOP, ME, 100_000_000n)], fromBlock: 5, toBlock: 30, closingBalance: 115_000_000n, now: 5_000, invoices: [] };
+    expect(buildStatement({ ...base, openingBalanceOnChain: 15_000_000n }).flags).toEqual([]);
+    expect(buildStatement({ ...base, openingBalanceOnChain: undefined }).flags).toEqual([]);
+  });
+  it("flags an impossible negative opening balance even with no independent reading", () => {
+    const s = buildStatement({ wallet: ME, transfers: [tx(10, ME, SHOP, 100_000_000n)], fromBlock: 5, toBlock: 30, closingBalance: 0n, now: 5_000, invoices: [] });
+    expect(s.openingBalance).toBe(100_000_000n);
+    const t = buildStatement({ wallet: ME, transfers: [tx(10, SHOP, ME, 100_000_000n)], fromBlock: 5, toBlock: 30, closingBalance: 10_000_000n, now: 5_000, invoices: [] });
+    expect(t.flags.map((f) => f.kind)).toEqual(["ledger_mismatch"]);
+  });
 });

@@ -1,4 +1,5 @@
 import { keccak256, toBytes } from "viem";
+import { fmt } from "./ledger.js";
 import type { Hex, Invoice } from "./types.js";
 
 /**
@@ -35,6 +36,6 @@ export function scenario(unit: bigint) {
 }
 
 export function invoicesCsv(invoices: Invoice[]): string {
-  const row = (i: Invoice) => `${i.id},${i.payee},${Number(i.amount) / 1e6},${new Date((i.dueBy ?? 0) * 1000).toISOString().slice(0, 10)}`;
+  const row = (i: Invoice) => `${i.id},${i.payee},${fmt(i.amount)},${new Date((i.dueBy ?? 0) * 1000).toISOString().slice(0, 10)}`;
   return ["id,payee,amount,due", ...invoices.map(row)].join("\n") + "\n";
 }

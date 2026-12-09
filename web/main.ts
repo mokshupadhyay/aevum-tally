@@ -28,9 +28,10 @@ function download(name: string, text: string, type: string) {
 
 function renderFlags(box: HTMLElement, flags: Flag[], payments: number) {
   if (payments === 0) { box.append(h("h3", {}, "No payments in this range"), h("p", { class: "muted" }, "Try more blocks, or an earlier \"up to block\".")); return; }
-  box.append(h("h3", {}, flags.length ? `${flags.length} thing${flags.length === 1 ? "" : "s"} to look at` : "Nothing suspicious found"));
+  box.append(h("h3", {}, flags.length ? `${flags.length} finding${flags.length === 1 ? "" : "s"}, most serious first` : "Nothing suspicious found"));
   if (!flags.length) box.append(h("p", { class: "muted" }, "No repeats, split payments, look-alike senders, or invoice mismatches in this range."));
-  for (const f of flags) box.append(h("div", { class: `flag ${f.severity}` }, h("b", {}, f.severity.toUpperCase()), ` ${f.message}`));
+  const rank = { high: 0, warn: 1, info: 2 } as const;
+  for (const f of [...flags].sort((x, y) => rank[x.severity] - rank[y.severity])) box.append(h("div", { class: `flag ${f.severity}` }, h("b", {}, f.severity.toUpperCase()), ` ${f.message}`));
 }
 
 function renderStatement(box: HTMLElement, exp: StatementExport) {
@@ -40,7 +41,8 @@ function renderStatement(box: HTMLElement, exp: StatementExport) {
     stat("opening balance", `${fmt(BigInt(exp.openingBalance))} tUSD8`),
     stat("closing balance", `${fmt(BigInt(exp.closingBalance))} tUSD8`),
     stat("payments", String(exp.lines.length)),
-    stat("flags", String(exp.flags.length))));
+    stat("to look at", String(exp.flags.filter((f) => f.severity !== "info").length)),
+    stat("notes", String(exp.flags.filter((f) => f.severity === "info").length))));
   renderFlags(box, exp.flags, exp.lines.length);
 
   const wallet = exp.wallet;
@@ -89,8 +91,9 @@ async function onBuild() {
     const fromBlock = Math.max(0, toBlock - blocks + 1);
     const closing = await balanceAt(client, wallet, toBlock);
     if (closing === undefined) throw new Error("The node would not return this wallet's balance.");
+    const openingOnChain = fromBlock > 0 ? await balanceAt(client, wallet, fromBlock - 1) : 0n;
     const transfers = await scanTransfers(client, { fromBlock, toBlock, onProgress: (d, t) => (status.textContent = `Reading the chain… ${d}/${t} windows`) });
-    const s = buildStatement({ wallet, transfers, fromBlock, toBlock, invoices, closingBalance: closing, now: Math.floor(Date.now() / 1000), anomalyOptions: { largeAmount: parseTusd8($<HTMLInputElement>("large").value || "10000") } });
+    const s = buildStatement({ wallet, transfers, fromBlock, toBlock, invoices, closingBalance: closing, openingBalanceOnChain: openingOnChain, now: Math.floor(Date.now() / 1000), anomalyOptions: { largeAmount: parseTusd8($<HTMLInputElement>("large").value || "10000") } });
     renderStatement(out, exportStatement(s));
   } catch (e) {
     clear(out); out.append(h("p", { class: "err" }, (e as Error).message));
