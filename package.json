@@ -1,0 +1,21 @@
+{
+  "name": "aevum-tally",
+  "version": "0.1.0",
+  "description": "Tally: the books for Aevum. A tUSD8 ledger, invoice reconciliation, anomaly flags and statements anchored on chain.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "tally": "tsx src/cli.ts"
+  },
+  "dependencies": {
+    "viem": "^2.58.10"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
