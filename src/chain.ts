@@ -65,21 +65,27 @@ export async function scanTransfers(client: PublicClient, opts: ScanOptions): Pr
         client.getLogs({ address: TUSD8, event: abi[1], fromBlock: BigInt(from), toBlock: BigInt(to) }),
       ]);
       const gasless = new Set(auths.map((l) => l.transactionHash));
-      const rows: Transfer[] = [];
-      for (const l of transfers) {
-        if (l.blockNumber === null || l.transactionHash === null || l.logIndex === null) continue; // pending logs
-        const n = Number(l.blockNumber);
-        rows.push({
-          blockNumber: n,
-          timestamp: await stampOf(n),
-          txHash: l.transactionHash,
-          logIndex: l.logIndex,
-          from: l.args.from as Hex,
-          to: l.args.to as Hex,
-          amount: l.args.value as bigint,
-          via: gasless.has(l.transactionHash) ? "authorization" : "direct",
-        });
-      }
+      const found = transfers.filter((l) => l.blockNumber !== null && l.transactionHash !== null && l.logIndex !== null); // drop pending logs
+      // One timestamp lookup per distinct block, a few at a time, instead of one per log in a row.
+      const blocks = [...new Set(found.map((l) => Number(l.blockNumber)))].filter((n) => !stamps.has(n));
+      let nb = 0;
+      await Promise.all(Array.from({ length: Math.min(8, blocks.length) }, async () => {
+        for (;;) {
+          const n = blocks[nb++];
+          if (n === undefined) return;
+          await stampOf(n);
+        }
+      }));
+      const rows: Transfer[] = found.map((l) => ({
+        blockNumber: Number(l.blockNumber),
+        timestamp: stamps.get(Number(l.blockNumber))!,
+        txHash: l.transactionHash!,
+        logIndex: l.logIndex!,
+        from: l.args.from as Hex,
+        to: l.args.to as Hex,
+        amount: l.args.value as bigint,
+        via: gasless.has(l.transactionHash!) ? "authorization" : "direct",
+      }));
       results[i] = rows;
       opts.onProgress?.(++done, wins.length);
     }

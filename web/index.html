@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tally: the books for Aevum</title>
+<style>
+  :root { --ink:#16202b; --paper:#f6f3ec; --card:#fffdf8; --line:#ddd6c6; --accent:#0f6b5c; --warn:#b5651d; --bad:#a3262a; --muted:#6a7280; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 Georgia, "Times New Roman", serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 28px 18px 60px; }
+  h1 { font-size: 34px; margin: 0; letter-spacing: -0.5px; }
+  h2 { font-size: 22px; margin: 0 0 4px; } h3 { font-size: 17px; margin: 22px 0 6px; }
+  .tag { color: var(--muted); margin: 4px 0 24px; font-size: 18px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; margin-bottom: 22px; }
+  label { display:block; font: 600 13px/1.4 system-ui, sans-serif; margin: 12px 0 4px; color: var(--muted); }
+  input, textarea { width:100%; padding: 9px 10px; border:1px solid var(--line); border-radius:6px; font: 14px ui-monospace, Menlo, monospace; background:#fff; color:var(--ink); }
+  textarea { min-height: 90px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; align-items:center; }
+  button { background:var(--accent); color:#fff; border:0; border-radius:6px; padding: 10px 16px; font: 600 14px system-ui, sans-serif; cursor:pointer; }
+  button.alt { background:transparent; color:var(--accent); border:1px solid var(--accent); }
+  button:disabled { opacity:.5; cursor:wait; }
+  .muted { color: var(--muted); font-size: 14px; } .err { color: var(--bad); font-weight: 600; }
+  .stats { display:grid; grid-template-columns: repeat(auto-fit, minmax(170px,1fr)); gap:10px; margin-top:16px; }
+  .stat { border:1px solid var(--line); border-radius:8px; padding:10px 12px; background:#fff; } .num { font: 700 20px system-ui, sans-serif; }
+  .flag { border-left: 5px solid var(--muted); background:#fff; padding: 8px 12px; margin: 6px 0; border-radius: 4px; font-size: 15px; }
+  .flag.high { border-color: var(--bad); } .flag.warn { border-color: var(--warn); } .flag.info { border-color: #3b6ea5; } .flag.ok { border-color: var(--accent); }
+  .scroll { max-height: 420px; overflow:auto; border:1px solid var(--line); border-radius:6px; }
+  table { border-collapse: collapse; width:100%; font: 13px system-ui, sans-serif; background:#fff; }
+  th, td { padding: 6px 10px; text-align:left; border-bottom: 1px solid #eee; white-space: nowrap; } th { position: sticky; top:0; background:#efe9da; }
+  td.r { text-align:right; font-variant-numeric: tabular-nums; } tr.hot td { background: #fdf0e3; }
+  a { color: var(--accent); } code.root { display:block; word-break: break-all; background:#fff; border:1px solid var(--line); padding:8px 10px; border-radius:6px; font-size:13px; }
+  footer { color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tally</h1>
+  <p class="tag">The books for Aevum. Who got paid, did it match what you owed, and has the record been touched?</p>
+
+  <section>
+    <h2>1. Build a statement</h2>
+    <p class="muted">Reads tUSD8 payments straight from the Aevum testnet in your browser. Nothing is sent to us, and nothing is signed.</p>
+    <label for="wallet">Wallet address</label>
+    <input id="wallet" placeholder="0x…" autocomplete="off" spellcheck="false">
+    <label for="blocks">How many recent blocks (about 1 per second; max 60,000)</label>
+    <input id="blocks" type="number" value="20000" min="1" max="60000">
+    <label for="toblock">Up to block (leave empty for the latest)</label>
+    <input id="toblock" type="number" placeholder="e.g. 5217200" min="1">
+    <label for="invoices">Invoices (optional CSV: id,payee,amount,due)</label>
+    <textarea id="invoices" placeholder="id,payee,amount,due&#10;INV-1001,0x…,25.00,2026-12-31" spellcheck="false"></textarea>
+    <div class="row"><button id="build-go">Build statement</button><button id="sample-invoices" class="alt">Show invoice format</button></div>
+    <div id="build-out"></div>
+  </section>
+
+  <section>
+    <h2>2. Check a statement</h2>
+    <p class="muted">Paste a statement.json. Tally recomputes every line's fingerprint and says which line, if any, was edited. Add the StatementAnchor contract address to also confirm the root was written on chain.</p>
+    <label for="stmt">statement.json</label>
+    <textarea id="stmt" spellcheck="false"></textarea>
+    <label for="contract">StatementAnchor contract (optional)</label>
+    <input id="contract" placeholder="0x…" autocomplete="off" spellcheck="false">
+    <div class="row"><button id="verify-go">Check it</button></div>
+    <div id="verify-out"></div>
+  </section>
+
+  <footer>Aevum Testnet, chain 44005. Amounts are test tUSD8 with no real value. MIT licensed.</footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

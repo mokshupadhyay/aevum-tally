@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "lib": ["ES2022", "DOM"], "types": [], "noEmit": true },
+  "include": ["web", "src/types.ts", "src/chain.ts", "src/anchor.ts", "src/ledger.ts", "src/invoices.ts", "src/pipeline.ts", "src/anomalies.ts", "src/reconcile.ts", "src/statement.ts"]
+}

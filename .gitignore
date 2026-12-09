@@ -7,3 +7,4 @@ dist/
 broadcast/
 cache/
 out/
+web/app.js
