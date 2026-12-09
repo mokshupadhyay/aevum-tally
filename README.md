@@ -57,12 +57,35 @@ Docker (static page; not tested on the build machine, see Limits):
 docker build -t aevum-tally . && docker run --rm -p 8080:80 aevum-tally
 ```
 
+## Reproduce the on-chain demo
+
+You need a **test** wallet with tQDAY (gas) and tUSD8 from the [faucet](https://faucet.qday.info). Never use a wallet that holds anything real, and never commit a key.
+
+```bash
+# 1. Deploy the contract (you type the test key and a password yourself; nothing is stored in the repo)
+cast wallet import aevum-deployer --interactive
+bash scripts/deploy.sh                    # prints "Deployed to: 0x..."
+
+# 2. Send the demo payments: a duplicate, an overpayment, a split, a repeat, a large first payment
+export TALLY_PRIVATE_KEY=0x...            # the test key, in your shell only
+npx tsx scripts/demo-payments.ts          # dry run: prints the plan, sends nothing
+npx tsx scripts/demo-payments.ts --send   # sends it (16.2 tUSD8; add --unit 0.1 to spend a tenth)
+
+# 3. Build the statement from the real chain, anchor it, verify it
+npx tsx src/cli.ts report <wallet> --to <block> --blocks <n> --invoices examples/demo-invoices.csv --large 5 --out out
+npx tsx src/cli.ts anchor out/statement.json --contract <deployed address>
+npx tsx src/cli.ts verify out/statement.json --contract <deployed address>
+```
+
+`scripts/demo-payments.ts` prints the exact `report` command to run at the end.
+
 ## Tests
+
 
 ```bash
 npm test                  # vitest
 npm run typecheck         # tsc for node code and the browser app
-forge-foundry test        # Solidity (Foundry); on some machines the binary is just `forge`
+forge test                # Solidity (Foundry). On some machines `forge` is Atlassian's tool; Homebrew's Foundry is `forge-foundry`.
 ```
 
 ## Architecture
