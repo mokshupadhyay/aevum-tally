@@ -112,7 +112,7 @@ The same TypeScript modules run in the CLI and in the browser, so the page and t
 
 > Filled in after deployment. Nothing below is claimed until the links exist.
 
-- StatementAnchor contract: *not deployed yet*
+- StatementAnchor contract: [`0x9E356298285cf1b39e89F03d4C45137ea6BAb0d9`](https://explorer-test.qday.info/address/0x9E356298285cf1b39e89F03d4C45137ea6BAb0d9) on Aevum Testnet (chain 44005), deployed in block 5299972 ([tx](https://explorer-test.qday.info/tx/0x14b2b336025b38e6fff5f8948317526b2bf3c5ff99439dfa35dfc9e1db96b5d0)). The deployed runtime code is byte-for-byte the same as `forge build` output from this repo, retract included.
 - Anchor transaction(s): *none yet*
 - Real tUSD8 transactions read by Tally: any wallet on chain 44005 works; e.g. the browser app and CLI were checked against the live RPC and agreed on the same fingerprint for the same wallet and block range.
 
