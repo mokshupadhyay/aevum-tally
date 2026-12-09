@@ -75,7 +75,7 @@ bash scripts/deploy.sh                    # prints "Deployed to: 0x..."
 # 2. Send the demo payments: a duplicate, an overpayment, a split, a repeat, a large first payment
 export TALLY_PRIVATE_KEY=0x...            # the test key, in your shell only
 npx tsx scripts/demo-payments.ts          # dry run: prints the plan, sends nothing
-npx tsx scripts/demo-payments.ts --send   # sends it (16.2 tUSD8; add --unit 0.1 to spend a tenth)
+npx tsx scripts/demo-payments.ts --send   # sends it (16.2 tUSD8; add --unit 0.05 to spend 0.81 tUSD8, which fits one faucet claim)
 
 # 3. Build the statement from the real chain, anchor it, verify it
 npx tsx src/cli.ts report <wallet> --to <block> --blocks <n> --invoices examples/demo-invoices.csv --large 5 --out out
