@@ -1,5 +1,7 @@
 # Tally: the books for Aevum
 
+[![CI](https://github.com/mokshupadhyay/aevum-tally/actions/workflows/ci.yml/badge.svg)](https://github.com/mokshupadhyay/aevum-tally/actions/workflows/ci.yml)
+
 Who got paid, did it match what you owed, and has the record been touched?
 
 Tally reads tUSD8 payments from the Aevum testnet, builds a ledger for one wallet, matches payments to invoices, flags the patterns an accountant would stop on, and writes a **fingerprint of the statement on chain** so nobody can quietly edit it later.
@@ -7,7 +9,12 @@ Tally reads tUSD8 payments from the Aevum testnet, builds a ledger for one walle
 Built for the Aevum Builder Challenge #1 (QDay x DoraHacks). Aevum Testnet only. Test tokens, no real value.
 
 **Live app:** https://aevum-tally.vercel.app (reads the public Aevum RPC from your browser; paste any wallet address)  
+**Demo video (3 min):** https://youtu.be/8QkYmbWS2Og  
 **Code:** https://github.com/mokshupadhyay/aevum-tally
+
+## What is new
+
+Everything in this repository was written for the Aevum Builder Challenge #1 during the build period: the repository was created on 2026-12-09 and its first commit is dated 2026-12-09. Nothing was brought in from an earlier project; third-party libraries are listed in [NOTICE](NOTICE).
 
 ## The problem
 
@@ -28,7 +35,7 @@ Without it:
 5. **Exports a tamper-evident statement.** Every line is hashed (keccak256 of a canonical JSON form); the hashes are folded into one Merkle root.
 6. **Anchors the root on chain** with `StatementAnchor` (first write is final). The anchorer can later **retract** a statement they found wrong: the record stays, marked retracted, and the reason is logged on chain.
 7. **Signs in your own wallet.** The web app can anchor and retract through a browser wallet. It shows exactly what will be written, dry-runs the call first, and only then opens the wallet. The page never sees a key.
-7. **Verifies later:** recomputes every hash and names the exact line that was edited. On its own that only proves a file agrees with itself, so the check that matters compares the root with the one on chain: a forger who rewrites the lines *and* the hashes still fails there.
+8. **Verifies later:** recomputes every hash and names the exact line that was edited. On its own that only proves a file agrees with itself, so the check that matters compares the root with the one on chain: a forger who rewrites the lines *and* the hashes still fails there.
 
 ## Try it
 
