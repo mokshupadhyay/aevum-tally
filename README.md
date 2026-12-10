@@ -150,7 +150,15 @@ All of this ran on Aevum Testnet (chain 44005) on 2026-12-09, from a fresh test 
 - **Docker image** is written but was not built on the development machine (Docker not installed there).
 - **The opening balance is checked against the chain** (balance one block before the range). If the node cannot serve that old state, the check is skipped and the CLI says so.
 - **Invoice matching is simple.** One open invoice for a payee plus a payment of a different amount is treated as an over- or underpayment of that invoice. Partial payments over several transfers are not modelled.
+- **Anyone can anchor any wallet and root.** The contract does not check who anchors. An anchor proves that *someone* wrote this root on that date, not that the right party did. `verify --contract` therefore prints who anchored it, warns when that is not the statement's own wallet, and fails if you pass `--anchorer <address>` and it differs. It also fails if the block range or line count on chain differs from the file. A stranger could write your root first with a wrong range; your own anchor would then revert. The fix is a contract change (anchor only for `msg.sender`), left out so the deployed contract matches the evidence above.
+- **The root covers the line hashes only.** Flags, opening and closing balance and the generated time are not in the root, so editing them does not change `verify`. Treat those as a convenience view; the lines are the evidence.
 - **Not audited.** Testnet only.
+
+## Security and privacy
+
+- **No keys held.** The CLI reads a TEST key from the environment only for `anchor` and `retract`; the web app never sees a key and signs through your own wallet after a review screen. `.env` is git-ignored; `.env.example` lists names only. No key was found in any of the 25 commits.
+- **Personal data:** none stored and no server of ours. Wallet addresses and payments are public chain data read from the RPC in your browser; the invoice CSV you paste stays in the page.
+- **Review:** one agent read the whole repository (contract, hashing, browser app, inputs) and the author checked its main findings by hand against the code. They are listed above under Limits, plus hardening shipped: security headers with a content security policy, spreadsheet formula characters in the CSV export neutralised, a block-range cap on the CLI, and range and line-count checks in `verify`. These are leads from reading code, not a formal audit. Not reviewed a second time.
 
 ## AI assistance
 

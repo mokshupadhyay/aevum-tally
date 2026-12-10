@@ -26,6 +26,25 @@ export async function findAnchor(client: PublicClient, contract: Hex, exp: State
   return { anchorer: a.anchorer, anchoredAt: Number(a.anchoredAt), fromBlock: Number(a.fromBlock), toBlock: Number(a.toBlock), lineCount: a.lineCount, retractedAt: Number(a.retractedAt) };
 }
 
+/**
+ * What the chain record says versus what the file says. The contract lets ANYONE anchor any wallet and root, so a record proves only
+ * that someone wrote this root, not that the right party did. Range and line count come from the anchorer, so a mismatch is a failure.
+ * `expectedAnchorer` defaults to the statement's own wallet: a different anchorer is a warning, or a failure when you named one.
+ */
+export function checkAnchor(exp: StatementExport, a: OnChainAnchor, expectedAnchorer?: string): { problems: string[]; warnings: string[] } {
+  const problems: string[] = [];
+  const warnings: string[] = [];
+  if (a.fromBlock !== exp.fromBlock || a.toBlock !== exp.toBlock) problems.push(`the chain says blocks ${a.fromBlock}-${a.toBlock} but the file says ${exp.fromBlock}-${exp.toBlock}`);
+  if (a.lineCount !== exp.lines.length) problems.push(`the chain says ${a.lineCount} lines but the file has ${exp.lines.length}`);
+  const same = (x: string, y: string) => x.toLowerCase() === y.toLowerCase();
+  if (expectedAnchorer) {
+    if (!same(a.anchorer, expectedAnchorer)) problems.push(`anchored by ${a.anchorer}, not by the expected ${expectedAnchorer}`);
+  } else if (!same(a.anchorer, exp.wallet)) {
+    warnings.push(`anchored by ${a.anchorer}, which is not the statement's own wallet ${exp.wallet}. Anyone can anchor a root for any wallet: check this is who you expect (--anchorer <address> makes it a hard check)`);
+  }
+  return { problems, warnings };
+}
+
 /** Write the root on chain. The key comes from the caller (environment), never from a file this tool reads. */
 export async function sendAnchor(client: PublicClient, contract: Hex, privateKey: Hex, exp: StatementExport, rpc = AEVUM_RPC) {
   const account = privateKeyToAccount(privateKey);

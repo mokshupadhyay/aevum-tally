@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { findAnchor, sendAnchor, sendRetract } from "./anchor.js";
+import { checkAnchor, findAnchor, sendAnchor, sendRetract } from "./anchor.js";
 import { balanceAt, headBlock, makeClient, scanTransfers } from "./chain.js";
 import { parseInvoicesCsv, parseTusd8 } from "./invoices.js";
 import { fmt } from "./ledger.js";
@@ -48,6 +48,7 @@ async function report(pos: string[], f: Record<string, string>) {
   const client = makeClient(RPC);
   const head = await headBlock(client);
   const toBlock = f.to ? Number(f.to) : head;
+  if (f.blocks && !(Number(f.blocks) >= 1 && Number(f.blocks) <= 200_000)) throw new Error("--blocks must be between 1 and 200000 (the public RPC is slow beyond about 60,000)");
   const fromBlock = Math.max(0, toBlock - (f.blocks ? Number(f.blocks) : 20_000) + 1);
   const invoices = f.invoices ? parseInvoicesCsv(readFileSync(f.invoices, "utf8")) : [];
   const closing = await balanceAt(client, wallet, toBlock);
@@ -74,6 +75,8 @@ async function report(pos: string[], f: Record<string, string>) {
 
 async function verify(pos: string[], f: Record<string, string>) {
   const exp = load(pos[0] ?? "");
+  if (f.anchorer && !isAddr(f.anchorer)) throw new Error("--anchorer must be an address");
+  if (f.root && isAddr(f.root)) throw new Error("--root takes a 32-byte root (0x + 64 hex), not an address");
   let root = isAddr(f.root) ? undefined : (f.root as Hex | undefined);
   if (f.contract) {
     if (!isAddr(f.contract)) throw new Error("--contract must be an address");
@@ -81,6 +84,9 @@ async function verify(pos: string[], f: Record<string, string>) {
     if (!a) { console.log("NOT ANCHORED: this wallet and root are not on that contract."); process.exitCode = 1; return; }
     console.log(`Anchored by ${a.anchorer} at ${new Date(a.anchoredAt * 1000).toISOString()} (blocks ${a.fromBlock}-${a.toBlock}, ${a.lineCount} lines)`);
     if (a.retractedAt) { console.log(`RETRACTED: the anchorer withdrew this statement on ${new Date(a.retractedAt * 1000).toISOString()}. Do not rely on it. The reason is in the contract's StatementRetracted event on the explorer.`); process.exitCode = 1; return; }
+    const c = checkAnchor(exp, a, f.anchorer);
+    for (const w of c.warnings) console.log(`WARNING: ${w}`);
+    if (c.problems.length) { console.log("FAILED: the file does not match the chain record:"); for (const p of c.problems) console.log(`  - ${p}`); process.exitCode = 1; return; }
     root = exp.root; // the contract answered for exactly this root
   }
   const r = verifyStatement(exp, root);

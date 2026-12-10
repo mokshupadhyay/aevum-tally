@@ -400,7 +400,9 @@ function formatTusd8(rawDecimal: string): string {
   return `${negative ? "-" : ""}${whole.toString(10)}.${fraction}`;
 }
 
-function escapeCsvCell(value: string): string {
+function escapeCsvCell(raw: string): string {
+  // A cell that starts with = + - @ (or tab/CR) runs as a formula in Excel and Sheets. The invoice id comes from a user's CSV.
+  const value = /^[=+\-@\t\r]/.test(raw) && !/^-?\d+(\.\d+)?$/.test(raw) ? `'${raw}` : raw;
   if (/[",\r\n]/.test(value)) {
     return `"${value.replace(/"/g, '""')}"`;
   }

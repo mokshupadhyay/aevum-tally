@@ -1,4 +1,4 @@
-import { findAnchor } from "../src/anchor.js";
+import { checkAnchor, findAnchor } from "../src/anchor.js";
 import { balanceAt, headBlock, scanTransfers } from "../src/chain.js";
 import { parseInvoicesCsv, parseTusd8 } from "../src/invoices.js";
 import { fmt } from "../src/ledger.js";
@@ -151,6 +151,9 @@ async function onVerify() {
       if (!a) { out.append(h("div", { class: "flag high" }, h("b", {}, "NOT ANCHORED"), " This wallet and root are not recorded on that contract.")); return; }
       out.append(h("p", {}, `Anchored by ${short(a.anchorer)} on ${new Date(a.anchoredAt * 1000).toUTCString()}, blocks ${a.fromBlock}–${a.toBlock}, ${a.lineCount} lines.`));
       if (a.retractedAt) { out.append(h("div", { class: "flag high" }, h("b", {}, "RETRACTED"), ` The anchorer withdrew this statement on ${new Date(a.retractedAt * 1000).toUTCString()}. Do not rely on it. The reason is in the contract's StatementRetracted event on the explorer.`)); return; }
+      const chk = checkAnchor(exp, a);
+      for (const w of chk.warnings) out.append(h("div", { class: "flag warn" }, h("b", {}, "CHECK THE ANCHORER"), ` ${w.replace(/ \(--anchorer[^)]*\)/, "")}`));
+      if (chk.problems.length) { out.append(h("div", { class: "flag high" }, h("b", {}, "FAILED"), " The file does not match the chain record.")); for (const p of chk.problems) out.append(h("div", { class: "flag warn" }, p)); return; }
       anchoredRoot = exp.root;
       const reason = h("input", { placeholder: "Why it is wrong (written to the chain, 280 bytes max)", maxlength: "280" });
       const rbox = h("div"); const rstart = h("button", { class: "alt" }, "Retract this statement…");

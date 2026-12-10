@@ -384,3 +384,31 @@ describe("statement export and verifier", () => {
     expect(badAnchorRes.problems.length).toBeGreaterThan(0);
   });
 });
+
+import { checkAnchor } from "../src/anchor.js";
+describe("anchor record versus the file, and CSV formulas", () => {
+  const exp = { wallet: "0x16E6f67157EAe5831619F551CAac5ccdC1348E0D", fromBlock: 10, toBlock: 20, lines: [{}, {}, {}] } as never;
+  const rec = (o = {}) => ({ anchorer: "0x16e6f67157eae5831619f551caac5ccdc1348e0d" as never, anchoredAt: 1, fromBlock: 10, toBlock: 20, lineCount: 3, retractedAt: 0, ...o });
+  it("passes when range, count and anchorer agree (address case ignored)", () => {
+    expect(checkAnchor(exp, rec())).toEqual({ problems: [], warnings: [] });
+  });
+  it("fails on a different range or line count", () => {
+    expect(checkAnchor(exp, rec({ toBlock: 99 })).problems[0]).toMatch(/blocks 10-99/);
+    expect(checkAnchor(exp, rec({ lineCount: 1 })).problems[0]).toMatch(/1 lines but the file has 3/);
+  });
+  it("warns on a stranger as anchorer, and fails when an expected anchorer is named", () => {
+    const other = "0x1111111111111111111111111111111111111111";
+    expect(checkAnchor(exp, rec({ anchorer: other })).warnings[0]).toMatch(/Anyone can anchor/);
+    expect(checkAnchor(exp, rec({ anchorer: other }), "0x16E6f67157EAe5831619F551CAac5ccdC1348E0D").problems[0]).toMatch(/not by the expected/);
+    expect(checkAnchor(exp, rec(), "0x16E6f67157EAe5831619F551CAac5ccdC1348E0D").problems).toEqual([]);
+  });
+});
+
+describe("CSV formula safety", () => {
+  it("neutralises an invoice id that starts with a formula character, and leaves numbers alone", () => {
+    const exp = exportStatement(makeStatement([makeLine(0, { amount: 5n, balanceAfter: 5n, via: "direct", invoiceId: "=HYPERLINK(\"http://x\")" }), makeLine(1, { amount: 5n, balanceAfter: 10n, via: "direct", invoiceId: "-12.5" })]));
+    const rows = toCsv(exp).split("\n");
+    expect(rows[1]).toContain(",\"'=HYPERLINK(");
+    expect(rows[2]).toContain(",direct,-12.5,");
+  });
+});
